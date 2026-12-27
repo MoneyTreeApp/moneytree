@@ -398,13 +398,12 @@ function showErr(e) { var el = $('err'); el.textContent = (e && e.message) || St
    mt.start   the last month whose savings question was answered or skipped here
    mt.paid    the last month whose "salary is in" message was shown
    mt.warned  the last month whose savings pop-up was shown
-   mt.asked   late salaries the app has already asked about
    The test version keeps everything in memory, so it never touches these. */
 var DEMO = false, MEM = {};
 var store = {
   get: function (k) { if (DEMO) return MEM[k] || null; try { return JSON.parse(localStorage.getItem('mt.' + k)); } catch (e) { return null; } },
   set: function (k, v) { if (DEMO) { MEM[k] = v; return true; } try { localStorage.setItem('mt.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
-  wipe: function () { if (DEMO) { MEM = {}; return; } ['link', 'state', 'months', 'outbox', 'start', 'paid', 'warned', 'asked'].forEach(function (k) { try { localStorage.removeItem('mt.' + k); } catch (e) {} }); }
+  wipe: function () { if (DEMO) { MEM = {}; return; } ['link', 'state', 'months', 'outbox', 'start', 'paid', 'warned'].forEach(function (k) { try { localStorage.removeItem('mt.' + k); } catch (e) {} }); }
 };
 var LINK = null;     // {url, k}
 var LAST = null;     // {at, state}: exactly what the sheet last said, before unsaved sorts are laid on top
@@ -573,7 +572,7 @@ function keyHTML(spend, back, grey, mk) {
   }).join('') + (grey ? '<button class="krow" onclick="go(\'sort\')"><i class="grey"></i><span class="n">Unsorted</span><span></span><span class="a">' + inr(grey) + '</span>' + CHEV + '</button>' : '');
 }
 function saveRow() {
-  if (!S.moneyIn) return '';
+  if (!S.moneyIn || beforeBar()) return '';
   if (!S.income) return '<button class="krow" onclick="go(\'plan\')"><i class="save"></i><span class="n">Savings goal</span>' + (S.goalSet ? '<span></span>' : '<span class="tag gold">Set up ' + esc(S.monthName) + '</span>') + '<span class="a">' + (S.goal ? inr(S.goal) : S.goalSet ? 'No goal' : '') + '</span>' + CHEV + '</button>';
   var kept = Math.min(S.goal, Math.max(0, S.income - used()));
   if (S.goalSet && !S.goal) return '<button class="krow" onclick="go(\'plan\')"><i></i><span class="n">Savings</span><span></span><span class="a">No goal</span>' + CHEV + '</button>';
@@ -608,7 +607,7 @@ function renderTree() {
   roll($('t-left'), known ? f : u, !known ? function (v) { return inr(v) + ' spent'; } : dip ? function (v) { return inr(Math.abs(v)); } : null);
   $('t-left').classList.toggle('long', !known);
   $('t-left').classList.toggle('over', known && f < 0 && !dip);
-  $('t-used').textContent = !known ? (!S.moneyIn ? 'This month so far' : S.credits.some(function (c) { return c.kind === 'income' && c.forMonth > S.key; }) ? 'Your salary is kept for ' + monthLabel(shiftMonth(S.key, 1)) : 'What is left shows here once your salary is in') : dip ? 'into your ' + inr(S.goal) + ' savings. ' + inr(u) + ' used of ' + inr(S.income) : inr(u) + ' used of ' + inr(S.income) + (S.goal ? ', ' + inr(S.goal) + ' set aside' : '');
+  $('t-used').textContent = !known ? (!S.moneyIn ? 'This month so far' : beforeBar() ? 'Your income bar starts in ' + monthLabel(S.barFrom) : S.credits.some(function (c) { return c.kind === 'income' && c.forMonth > S.key; }) ? 'Your salary is kept for ' + monthLabel(shiftMonth(S.key, 1)) : 'What is left shows here once your salary is in') : dip ? 'into your ' + inr(S.goal) + ' savings. ' + inr(u) + ' used of ' + inr(S.income) : inr(u) + ' used of ' + inr(S.income) + (S.goal ? ', ' + inr(S.goal) + ' set aside' : '');
   $('t-exp').style.display = S.expected ? '' : 'none';
   $('t-exp').innerHTML = '<span class="tag notin">Salary not in yet</span> Using ' + esc(S.expectedFrom) + '\u2019s for now';
   $('t-bar').classList.toggle('expected', S.expected);
@@ -617,9 +616,7 @@ function renderTree() {
   $('t-in').style.display = S.moneyIn ? '' : 'none';
   $('t-in').innerHTML = 'Money in' + (newIn ? '<span class="badge">' + newIn + ' new</span>' : '');
   $('t-key').innerHTML = saveRow() + keyHTML(S.spend, S.back, S.waiting);
-  var early = earlySalary();
-  if (early) later(function () { earlySheet(early); }, 900);
-  else if (salaryLanded()) {
+  if (salaryLanded()) {
     $('note').classList.add('on');
     $('note-text').innerHTML = '<b>' + inr(S.received) + ' is in.</b> Your month has started.';
   } else if (dip && store.get('warned') !== S.key) later(dipSheet, 900);
@@ -639,21 +636,6 @@ function salaryLanded() {
   if (!S.received || (S.salary && !S.salaryIn) || store.get('paid') === S.key) return false;
   store.set('paid', S.key);
   return true;
-}
-/** A salary that lands from the 20th on may be next month's, paid early. The app asks once. */
-function earlySalary() {
-  return S.credits.filter(function (c) {
-    return c.kind === 'income' && c.forMonth === S.key && monthOf(c.ts) === S.key && new Date(c.ts + 330 * 60000).getUTCDate() >= 20 &&
-      (!S.salary || c.amount >= S.salary.amount / 2) && (store.get('asked') || []).indexOf(c.id) < 0;
-  })[0];
-}
-function earlySheet(c) {
-  if (drag || $('sheet').classList.contains('on')) return;
-  store.set('asked', (store.get('asked') || []).concat(c.id).slice(-20));
-  var next = shiftMonth(S.key, 1);
-  openSheet(sheetHead('Is this for ' + monthLabel(next) + '?', c.name + ' \u00B7 +' + inr(c.amount) + ' \u00B7 ' + c.when) +
-    '<button class="big" style="margin-top:20px" onclick="setIncomeMonth(\'' + c.id + '\',\'' + next + '\')">Yes, count it for ' + monthLabel(next) + '</button>' +
-    '<button class="opt" onclick="closeSheet();render()">No, it is for ' + esc(S.monthName) + '</button>');
 }
 function dipSheet() {
   if (!S.goal || free() >= 0 || drag) return; // the goal or the spending changed in the meantime
@@ -735,7 +717,7 @@ function renderIn() {
   $('i-back').textContent = S.monthName;
   $('i-total').textContent = inr(S.income);
   $('i-total').style.display = S.income ? '' : 'none';
-  $('i-sub').textContent = !S.income ? 'Nothing yet this month. Your salary, refunds and money from friends show up here.' : S.expected ? 'Your ' + S.monthName + ' salary is not in yet. This is ' + S.expectedFrom + '\u2019s, until the real one lands.' : 'Income for ' + S.monthName + '. This is the whole length of your bar.';
+  $('i-sub').textContent = beforeBar() ? 'Your income bar starts in ' + monthLabel(S.barFrom) + '.' : !S.income ? 'Nothing yet this month. Your salary, refunds and money from friends show up here.' : S.expected ? 'Your ' + S.monthName + ' salary is not in yet. This is ' + S.expectedFrom + '\u2019s, until the real one lands.' : 'Income for ' + S.monthName + '. This is the whole length of your bar.';
   var sum = function (l) { return l.reduce(function (a, t) { return a + t.amount; }, 0); };
   var group = function (title, note, list) {
     if (!list.length) return '';
@@ -744,7 +726,7 @@ function renderIn() {
     }).join('') + '</div>';
   };
   $('i-list').innerHTML = (wait.length ? '<button class="big mint" onclick="go(\'sort\')">Sort ' + wait.length + ' new</button>' : '') +
-    group('Income', 'Makes the bar longer.', inc) + group('Counts towards ' + monthLabel(shiftMonth(S.key, 1)), 'You chose to count this towards the next tree.', next) +
+    group('Income', beforeBar() ? 'From before your income bar starts.' : 'Makes the bar longer.', inc) + group('Counts towards ' + monthLabel(shiftMonth(S.key, 1)), 'Kept for the next tree. Tap one to change that.', next) +
     group('Came back to you', 'Refunds and friends paying you back. Shrinks the bucket it came from.', back) + group('Your own transfers', 'Ignored. Not income, not spending.', self);
 }
 function creditSheet(id) {
@@ -752,7 +734,7 @@ function creditSheet(id) {
   if (!t) return;
   if (t.kind === 'income') {
     var own = monthOf(t.ts), other = t.forMonth === own ? shiftMonth(own, 1) : own;
-    opts += '<button class="opt" onclick="setIncomeMonth(\'' + id + '\',\'' + other + '\')">Count it towards ' + monthLabel(other) + '</button>';
+    if (!S.barFrom || other >= S.barFrom) opts += '<button class="opt" onclick="setIncomeMonth(\'' + id + '\',\'' + other + '\')">Count it towards ' + monthLabel(other) + '</button>';
   }
   opts += Object.keys(KINDS).filter(function (k) { return k !== t.kind; }).map(function (k) { return '<button class="opt" onclick="changeKind(\'' + id + '\',\'' + k + '\')">' + icon(KINDS[k].icon, 20) + 'This is ' + KINDS[k].a + '</button>'; }).join('');
   if (t.cat) opts += '<button class="opt" onclick="askBucket(\'' + id + '\',\'' + t.kind + '\')">' + icon('bag', 20) + 'Take it off another bucket</button>';
@@ -1007,12 +989,15 @@ function lay(o) {
     return false;
   });
 }
+/** True before the first month that is measured against income. */
+function beforeBar() { return !!S.barFrom && S.key < S.barFrom; }
 function layCredit(p, o) {
-  var now = monthOf(p.ts) === S.key;
-  if (!now) return;
-  p.kind = o.kind; p.cat = o.cat; p.forMonth = o.kind === 'income' ? S.key : '';
+  if (monthOf(p.ts) !== S.key) return;
+  // The sheet says which month income counts towards: a salary that lands late in a month is for the next one.
+  p.kind = o.kind; p.cat = o.cat; p.forMonth = o.kind === 'income' ? p.countsFor || S.key : '';
   S.credits.unshift(p);
   if (o.kind === 'income') {
+    if (p.forMonth !== S.key || beforeBar()) return;
     S.received += p.amount;
     if (S.salary && ((p.key === S.salary.key && p.key.indexOf('/') < 0) || p.amount >= S.salary.amount / 2)) S.salaryIn = true;
   } else if (o.cat) {
@@ -1044,7 +1029,7 @@ function fileCredit(id, kind, cat) {
   // A key with a slash is a short bank code that different people can share, so transfers are not learned from it.
   var learns = kind === 'income' || (kind === 'self' && t.key.indexOf('/') < 0);
   file({ id: id, kind: kind, cat: cat, who: t.name + ', +' + inr(t.amount) }, S.pending.filter(function (p) { return p.id === id || (learns && p.dir === 'in' && p.key === t.key && (kind === 'self' || p.amount >= t.amount / 2)); }));
-  toast = kind === 'income' ? 'Learned. ' + t.name + ' is income from now on.' : kind === 'self' ? (learns ? 'Ignored. It will skip these from now on.' : 'Ignored.') : inr(t.amount) + ' came off ' + BY[cat].label + '.';
+  toast = kind === 'income' && t.countsFor > monthOf(t.ts) ? inr(t.amount) + ' is kept for ' + monthLabel(t.countsFor) + '.' : kind === 'income' ? 'Learned. ' + t.name + ' is income from now on.' : kind === 'self' ? (learns ? 'Ignored. It will skip these from now on.' : 'Ignored.') : inr(t.amount) + ' came off ' + BY[cat].label + '.';
 }
 /** Shows a sort straight away and queues it for the sheet. */
 function file(o, cards) {
