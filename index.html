@@ -39,13 +39,6 @@
   .tree svg { position: absolute; inset: 0; }
   .leaf { position: absolute; width: 18px; height: 9px; border-radius: 0 100% 0 100%; transform-origin: 2px 4.5px; box-shadow: 1.5px 1.5px 0 rgba(27,27,27,.2); transition: background .5s, transform .5s; }
   .stat-num { font-size: 48px; font-weight: 800; line-height: 1; letter-spacing: -1.5px; }
-  .bars { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
-  .bar { display: grid; grid-template-columns: 76px minmax(0,1fr) 72px 14px; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; min-height: 26px; width: 100%; border: none; background: none; padding: 0; text-align: left; cursor: pointer; }
-  .bar.static { grid-template-columns: 76px minmax(0,1fr) 72px; cursor: default; }
-  .bar .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bar .t { height: 12px; border-radius: 6px; background: var(--track); }
-  .bar .f { height: 12px; border-radius: 6px; border: 1.5px solid var(--ink); transition: width .4s; min-width: 0; }
-  .bar .a { text-align: right; }
   .segs { display: flex; gap: 4px; margin-top: 10px; }
   .segs div { flex: 1; height: 6px; border-radius: 3px; background: #E0D6C2; }
   .stage { height: 170px; position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 6px; }
@@ -116,7 +109,70 @@
   .lede { font-size: 16px; line-height: 1.45; color: var(--sub); margin-top: 10px; }
   .formerr { min-height: 22px; margin-top: 10px; font-size: 14px; font-weight: 600; line-height: 1.4; color: #B3261E; }
   .field:focus-visible, button:focus-visible { outline: 3px solid #3B5BA9; outline-offset: 2px; }
-  @media (prefers-reduced-motion: reduce) { .leaf, .bar .f, .bucket, .ghost { transition: none; } }
+  /* income bar, savings and money in */
+  :root { --in: #7FD1AE; }
+  .ibar { display: flex; height: 44px; border: 2px solid var(--ink); border-radius: 13px; background: var(--card); overflow: hidden; box-shadow: 3px 3px 0 rgba(27,27,27,.25); }
+  .ibar.slim { height: 20px; border-radius: 8px; box-shadow: none; }
+  .ibar.expected { border-style: dashed; background: transparent; }
+  .seg { flex: 0 0 auto; height: 100%; padding: 0; margin: 0; border: none; border-right: 2px solid var(--ink); border-radius: 0; cursor: pointer; transition: width .7s cubic-bezier(.3,.8,.3,1); }
+  .seg:not(.none) { min-width: 8px; }
+  .seg.none { border-right-width: 0; }
+  #t-start { position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); flex-shrink: 0; }
+  .hint { white-space: pre-line; }
+  .seg:focus-visible { outline-offset: -4px; outline-color: var(--bg); }
+  .grey { background: repeating-linear-gradient(135deg, #CFC6B4 0 5px, #B9AF9B 5px 8px); }
+  .left { font-size: 37px; font-weight: 800; line-height: 1; letter-spacing: -1.4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .left.over { color: #B3261E; }
+  .left.long { font-size: 30px; line-height: 37px; letter-spacing: -1px; }
+  .used { font-size: 14px; font-weight: 600; color: var(--sub); margin: 6px 0 10px; }
+  .pill { white-space: nowrap; flex-shrink: 0; }
+  .barwrap { position: relative; }
+  .mark { position: absolute; top: -9px; width: 14px; height: 9px; margin-left: -7px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); transition: left .7s; }
+  .save { background: #FFE27A; }
+  .seg.save { margin-left: auto; border-right: none; border-left: 2px solid var(--ink); }
+  .seg.save.none { border-left-width: 0; }
+  .tag.gold { background: #FFE27A; }
+  .tag.notin { background: none; border: 1.5px dashed var(--ink); color: var(--ink); margin-right: 4px; display: inline-block; }
+  #t-exp { margin-top: 6px; }
+  .fruit { position: absolute; width: 19px; height: 19px; border-radius: 50%; background: #FFD84D; border: 2px solid var(--ink); box-shadow: inset -3px -3px 0 #E8A317, 1.5px 1.5px 0 rgba(27,27,27,.25); }
+  .grow { transform-origin: 50% 100%; animation: grow .9s cubic-bezier(.2,.9,.3,1.1); }
+  @keyframes grow { from { transform: scale(.08); } }
+  .amtrow { display: flex; align-items: center; height: 72px; border: 2px solid var(--ink); border-radius: 16px; background: var(--card); padding: 0 16px; font-size: 38px; font-weight: 800; letter-spacing: -1px; margin-top: 20px; }
+  .amtrow:focus-within { outline: 3px solid #3B5BA9; outline-offset: 2px; }
+  .amtrow input { flex: 1; min-width: 0; border: none; background: none; font: inherit; letter-spacing: inherit; padding: 0 0 0 4px; outline: none; }
+  .amtrow span:last-child { font-size: 20px; letter-spacing: 0; color: var(--sub); }
+  .chips3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-top: 14px; }
+  .chips3 button { min-height: 56px; border: 2px solid var(--ink); border-radius: 14px; background: var(--card); font-size: 14px; font-weight: 600; cursor: pointer; padding: 6px 4px; }
+  .chips3 b { display: block; font-size: 16px; font-weight: 800; }
+  .chips3 button[aria-pressed=true] { background: #FFE27A; box-shadow: 3px 3px 0 var(--ink); }
+  .nogoal { min-height: 48px; margin-top: 10px; border: 2px solid var(--ink); border-radius: 14px; background: var(--card); font-size: 16px; font-weight: 800; cursor: pointer; }
+  .nogoal[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+  .amtrow input::placeholder { color: #6E6557; opacity: 1; }
+  .note { position: fixed; z-index: 45; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); max-width: 394px; width: calc(100% - 36px); margin: 0 auto; display: none; align-items: center; gap: 8px; background: var(--in); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 3px 3px 0 var(--ink); padding: 6px 4px 6px 14px; font-size: 15px; line-height: 1.35; }
+  .note.on { display: flex; }
+  .note span { flex: 1; }
+  .badge { background: var(--in); border: 1.5px solid var(--ink); border-radius: 99px; padding: 0 7px; font-size: 12px; line-height: 18px; margin-right: -5px; }
+  .krow { display: grid; grid-template-columns: 16px auto minmax(0,1fr) auto 14px; align-items: center; gap: 10px; width: 100%; min-height: 36px; border: none; background: none; padding: 0; text-align: left; cursor: pointer; font-size: 15px; font-weight: 600; }
+  .krow i { width: 16px; height: 16px; border: 1.5px solid var(--ink); border-radius: 5px; }
+  .krow .a { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tag { justify-self: start; background: var(--in); border-radius: 6px; padding: 1px 7px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .card.credit { background: var(--in); }
+  .card.credit .meta, .card.credit #c-src { color: var(--ink) !important; }
+  .card.credit #c-in { font-weight: 800; }
+  .bucket.kind { height: 104px; background: var(--card); }
+  .bucket.kind { gap: 6px; }
+  .bucket.kind small { display: block; font-size: 13px; font-weight: 500; color: var(--sub); margin-top: 3px; }
+  .kchip { width: 34px; height: 34px; border-radius: 10px; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; }
+  .stage { height: 150px; }
+  .stage:has(#s-card[style*=none]) { height: 230px; }
+  .sbar { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center; margin-top: 12px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .big.mint { background: var(--in); color: var(--ink); margin-top: 18px; }
+  .ghead { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; margin-top: 26px; }
+  .gnote { font-size: 14px; line-height: 1.4; color: var(--sub); margin-top: 2px; }
+  .tx .a.in { background: var(--in); border-radius: 6px; padding: 1px 7px; }
+  @media (max-width: 374px) { .tree { transform: scale(.94); margin-left: -10px; margin-right: -10px; } .left { font-size: 34px; } }
+  @media (prefers-reduced-motion: reduce) { .grow { animation: none; } .mark, .seg { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .leaf, .bucket, .ghost { transition: none; } }
 </style>
 </head>
 <body>
@@ -154,17 +210,18 @@
   <!-- TREE -->
   <section class="screen" id="s-tree">
     <div class="row" style="align-items:flex-start">
-      <div><div class="eyebrow" id="t-eyebrow">&nbsp;</div><h1 id="t-title" style="margin-top:4px;font-size:30px">Your tree</h1></div>
+      <div><div class="eyebrow" id="t-eyebrow">&nbsp;</div><h1 id="t-title" style="margin-top:4px;font-size:30px">Your tree</h1><div id="t-sub" style="font-size:14px;font-weight:600;color:var(--sub);margin-top:4px"></div></div>
       <button class="pill" onclick="go('past')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Past trees</button>
     </div>
-    <div class="tree" id="t-tree" style="margin-top:10px"></div>
-    <div class="row" style="align-items:flex-end;margin-top:14px">
-      <div><div class="eyebrow" style="font-size:11px">HEALTH</div><div class="stat-num" id="t-health">–</div></div>
-      <div style="text-align:right"><div class="eyebrow" style="font-size:11px">TONIGHT</div><div style="font-size:22px;font-weight:800" id="t-tonight">–</div></div>
+    <div class="tree" id="t-tree" style="margin-top:-6px"></div>
+    <div class="row" style="align-items:flex-end;margin-top:10px">
+      <div class="left" id="t-left"></div>
+      <button class="pill" id="t-in" onclick="go('in')"></button>
     </div>
-    <div class="row eyebrow" style="font-size:11px;margin-top:18px"><span id="t-msofar">THIS MONTH</span><span id="t-total"></span></div>
-    <div class="bars" id="t-bars"></div>
-    <div class="row"><button class="ghostbtn" onclick="go('buckets')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>Edit buckets</button><button class="ghostbtn" onclick="settingsSheet()">Settings</button></div>
+    <div class="used"><span id="t-used"></span><div id="t-exp"></div></div>
+    <div class="barwrap"><div class="mark" id="t-mark"></div><div class="ibar" id="t-bar" role="group" aria-label="This month's income, by bucket"></div></div>
+    <div id="t-key" style="margin-top:10px"></div>
+    <div class="row"><button class="ghostbtn" onclick="go('buckets')">Edit buckets</button><button class="ghostbtn" onclick="settingsSheet()">Settings</button></div>
     <div style="flex:1;min-height:12px"></div>
     <button class="big" id="t-start" onclick="go('sort')">Start tonight's sort</button>
   </section>
@@ -177,10 +234,11 @@
     </div>
     <h2 style="margin-top:6px">Tonight</h2>
     <div class="segs" id="s-segs"></div>
+    <div class="sbar"><div class="ibar slim" id="s-bar" aria-hidden="true"></div><span id="s-left"></span></div>
     <div class="stage" id="s-stage">
       <div class="ghost" id="s-ghost"></div>
       <div class="card" id="s-card">
-        <div class="meta"><span id="c-meta"></span><span></span></div>
+        <div class="meta"><span id="c-meta"></span><span id="c-in"></span></div>
         <div class="amt" id="c-amt"></div>
         <div><div class="who" id="c-who"></div><div style="font-size:11px;color:var(--sub)" id="c-src"></div></div>
       </div>
@@ -224,11 +282,46 @@
     <button class="big" id="e-add" onclick="editBucket(null)" style="margin-top:6px;background:var(--card);color:var(--ink)">Add a bucket</button>
   </section>
 
+  <!-- THE START OF A MONTH: LAST TREE, THEN THE SAVINGS GOAL -->
+  <section class="screen" id="s-finish">
+    <h1 id="f-title"></h1>
+    <div class="gnote" id="f-sub" style="font-weight:600;margin-top:4px"></div>
+    <div class="tree" id="f-tree" style="margin-top:0"></div>
+    <div class="left" id="f-left" style="margin:18px 0 10px"></div>
+    <div class="ibar" id="f-bar" aria-hidden="true"></div>
+    <div id="f-goal" style="font-size:16px;line-height:1.45;margin-top:16px"></div>
+    <div style="flex:1;min-height:20px"></div>
+    <button class="big" id="f-go" onclick="go('plan')"></button>
+  </section>
+
+  <section class="screen" id="s-plan">
+    <h2 id="g-title" style="margin-top:14px;line-height:1.12"></h2>
+    <label class="amtrow"><span id="g-rs">₹</span><input id="g-amt" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Savings goal in rupees" oninput="planTyped()"><span id="g-pct"></span></label>
+    <div class="chips3" id="g-chips"></div>
+    <button class="nogoal" id="g-none" onclick="planNone()">No goal this month</button>
+    <div class="gnote" id="g-min" style="color:var(--ink);font-size:15px;margin-top:14px"></div>
+    <div class="gnote" id="g-base" style="margin-top:6px"></div>
+    <div style="font-size:16px;font-weight:700;margin:28px 0 10px" id="g-left"></div>
+    <div class="ibar" id="g-bar" aria-hidden="true"></div>
+    <div style="flex:1;min-height:24px"></div>
+    <button class="big" id="g-save" onclick="plant(true)"></button>
+    <button class="ghostbtn" id="g-skip" style="align-self:center;margin-top:8px" onclick="plant(false)"></button>
+  </section>
+
+  <!-- MONEY IN -->
+  <section class="screen" id="s-in">
+    <div class="row"><button class="back" onclick="go('tree')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="i-back"></span></button></div>
+    <h2 style="margin-top:6px">Money in</h2>
+    <div class="stat-num" style="font-size:44px;margin-top:16px" id="i-total"></div>
+    <div class="gnote" id="i-sub" style="margin-top:8px"></div>
+    <div id="i-list"></div>
+  </section>
+
   <!-- PAST -->
   <section class="screen" id="s-past">
     <div class="row"><button class="back" onclick="go('tree')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="p-backlabel">This month</span></button></div>
     <h2 style="margin-top:6px">Past trees</h2>
-    <div style="font-size:14px;color:var(--sub);line-height:1.4;margin:8px 0 14px">A new tree grows every month. Beige leaves are nights you skipped.</div>
+    <div style="font-size:14px;color:var(--sub);line-height:1.4;margin:8px 0 14px">A new tree grows every month. Beige leaves are nights you skipped. Golden fruit means you met your savings goal.</div>
     <div class="grid2" id="p-grid"></div>
   </section>
 
@@ -241,12 +334,13 @@
       <div><div class="eyebrow" style="font-size:11px">SPENT</div><div class="stat-num" style="font-size:44px" id="m-total"></div></div>
       <div style="text-align:right"><div class="eyebrow" style="font-size:11px">BIGGEST</div><div style="font-size:22px;font-weight:800" id="m-top"></div></div>
     </div>
-    <div class="bars" id="m-bars" style="margin-top:22px"></div>
+    <div class="used" id="m-used" style="margin-top:14px"></div><div class="ibar" id="m-bar" aria-hidden="true"></div><div id="m-key" style="margin-top:10px"></div>
   </section>
 </div>
 <div class="scrim" id="scrim" onclick="closeSheet()"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 <div class="err" id="err"></div>
+<div class="note" id="note" role="status"><span id="note-text"></span><button class="back" style="padding:0 10px" onclick="$('note').classList.remove('on')" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
 <script>
 var LV = [[232,76,-124],[262,100,-90],[23,137,-196],[76,71,-108],[259,83,-91],[97,114,-133],[56,85,-108],[145,65,-38],[184,50,-112],[52,97,-171],[181,93,-126],[275,120,-15],[290,181,49],[302,110,-44],[53,90,-187],[239,124,-26],[289,97,-67],[295,135,-15],[20,116,-168],[278,139,1],[306,108,-59],[38,154,-210],[50,147,-188],[84,125,-121],[93,67,-71],[52,103,-163],[256,90,-119],[293,111,-60],[224,112,-67],[183,53,-60],[316,147,-13],[246,84,-50],[67,81,-106],[178,50,-88],[31,153,-219],[25,141,-155],[177,46,-106],[132,68,-136],[239,81,-78],[227,75,-74],[208,49,-105],[22,146,-242],[148,90,-184],[295,134,-59],[221,57,-79],[287,126,-1],[47,85,-154],[305,120,-73],[127,66,-183],[305,156,7],[260,95,-72],[180,53,-97],[170,80,-163],[245,71,-56],[188,49,-134],[228,67,-145],[285,136,-90],[170,57,-116],[260,83,-33],[163,76,-138],[196,63,-69],[159,61,-126],[307,135,0],[61,94,-169],[70,144,-171],[61,85,-130],[229,76,-4],[217,68,-66],[201,54,-58],[217,77,-20],[254,139,-38],[51,89,-141],[28,130,-190],[165,56,-119],[123,55,-123],[171,66,-123],[89,94,-112],[255,69,-76],[179,79,-117],[253,75,-48],[110,57,-88],[117,105,-88],[120,66,-127],[293,180,-17],[293,124,-27],[35,105,-206],[154,71,-180],[231,88,-98],[128,70,-81],[137,73,-170],[218,76,-111],[306,142,-63],[286,206,44],[308,152,33],[68,105,-155],[119,79,-112],[237,69,-99],[39,163,-256],[279,169,15],[278,203,90],[236,67,-45],[201,62,-118],[109,69,-96],[35,146,-173],[213,72,-45],[310,159,-34],[203,83,-48],[171,51,-143],[102,84,-154],[56,92,-144],[27,154,-178],[219,62,-60],[23,128,-154],[211,66,-126],[60,97,-121],[65,152,-216],[305,151,-18],[307,186,1],[68,93,-126],[159,53,-148],[306,179,28],[233,64,-126],[271,116,-83],[312,165,-43],[185,54,-70],[53,108,-187],[278,155,-23],[82,78,-69],[255,111,-117],[45,93,-133],[135,72,-55],[266,89,-67],[86,61,-117],[55,120,-254],[196,53,-88],[274,91,-58],[23,125,-177],[89,78,-92],[252,130,-84],[131,60,-78],[174,60,-127],[80,82,-129],[308,173,2],[76,64,-153],[295,173,15],[129,74,-164],[298,190,46],[66,83,-103],[58,88,-154],[30,168,-253],[188,61,-97],[225,63,-100],[218,64,-90],[257,77,-30],[57,81,-148],[48,156,-234],[277,95,-32],[126,85,-66],[77,105,-109],[281,96,-62],[117,58,-148],[29,159,-207],[23,146,-182],[150,63,-171],[76,72,-115],[250,81,-68],[172,101,-113],[263,115,-47],[305,117,-14],[168,48,-85],[289,144,-44],[254,85,-135],[273,178,47],[297,144,15],[242,67,-119],[294,154,-2],[249,73,-73],[104,58,-117],[279,102,-102],[279,112,22],[263,79,-57],[139,61,-70],[52,94,-199],[304,123,15],[286,200,48],[161,51,-118],[182,73,-131],[223,66,-33],[160,60,-150],[259,163,10],[262,89,-89],[284,99,-23],[238,115,-72],[178,48,-116],[156,57,-165],[142,59,-107],[262,117,-71],[295,192,35],[214,57,-59],[280,119,-36],[272,104,-51],[286,121,5],[58,81,-152],[208,67,-72],[50,135,-156],[64,99,-155],[132,53,-95],[294,102,-36],[298,178,4],[103,70,-118],[63,106,-185],[36,125,-145],[286,185,29],[251,102,-88],[292,195,57],[279,99,-14],[95,60,-129],[78,89,-86],[145,71,-125],[284,109,-56]];
@@ -301,16 +395,19 @@ function showErr(e) { var el = $('err'); el.textContent = (e && e.message) || St
    mt.state   the last tree the sheet sent
    mt.months  payments of past months already looked at
    mt.outbox  sorts the sheet has not confirmed yet
+   mt.start   the last month whose savings question was answered or skipped here
+   mt.paid    the last month whose "salary is in" message was shown
+   mt.warned  the last month whose savings pop-up was shown
    The test version keeps everything in memory, so it never touches these. */
 var DEMO = false, MEM = {};
 var store = {
   get: function (k) { if (DEMO) return MEM[k] || null; try { return JSON.parse(localStorage.getItem('mt.' + k)); } catch (e) { return null; } },
   set: function (k, v) { if (DEMO) { MEM[k] = v; return true; } try { localStorage.setItem('mt.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
-  wipe: function () { if (DEMO) { MEM = {}; return; } ['link', 'state', 'months', 'outbox'].forEach(function (k) { try { localStorage.removeItem('mt.' + k); } catch (e) {} }); }
+  wipe: function () { if (DEMO) { MEM = {}; return; } ['link', 'state', 'months', 'outbox', 'start', 'paid', 'warned'].forEach(function (k) { try { localStorage.removeItem('mt.' + k); } catch (e) {} }); }
 };
 var LINK = null;     // {url, k}
 var LAST = null;     // {at, state}: exactly what the sheet last said, before unsaved sorts are laid on top
-var outbox = [];     // [{id, cat, txs: [{id, amount, ts}], who, tried}]
+var outbox = [];     // [{id, cat, kind, txs: [{id}], who, tried}]
 
 /* ---------- talking to the sheet ---------- */
 function fail(code, message) { var e = new Error(message); e.code = code; return e; }
@@ -346,7 +443,26 @@ function change(fn) {
 }
 /** Takes a fresh tree from the sheet, keeps a copy, and lays any unsaved sorts on top. */
 function keep(st) { LAST = { at: Date.now(), state: st }; store.set('state', LAST); setState(st); }
-function setState(st) { S = JSON.parse(JSON.stringify(st)); BY = {}; S.buckets.forEach(function (b) { BY[b.id] = b; }); applyOutbox(); }
+function setState(st) {
+  S = JSON.parse(JSON.stringify(st)); BY = {};
+  S.buckets.forEach(function (b) { BY[b.id] = b; });
+  // A sheet still running the older code sends no money in. The app then shows spending only.
+  S.moneyIn = !!S.key;
+  S.key = S.key || monthOf(Date.now());
+  S.back = S.back || {}; S.credits = S.credits || []; S.received = S.received || 0;
+  S.goal = S.goal || 0;
+  S.pending = S.pending.map(function (p) { p.name = p.merchant; return p; }).concat(S.pendingIn || []).sort(function (a, b) { return a.ts - b.ts; });
+  S.past.forEach(function (m) { m.income = m.income || 0; });
+  applyOutbox();
+  measure();
+}
+/** Works out the income to measure against. Until this month's salary arrives, the last one stands in for it. */
+function measure() {
+  S.expected = !!S.salary && !S.salaryIn;
+  S.expectedFrom = S.salary ? S.salary.from : '';
+  S.income = S.received + (S.expected ? S.salary.amount : 0);
+  S.waiting = S.pending.reduce(function (a, p) { return a + (p.dir !== 'in' && monthOf(p.ts) === S.key ? p.amount : 0); }, 0);
+}
 
 /* ---------- the strip at the top: connection and saving ---------- */
 var connected = true, badKey = false, refused = null;
@@ -400,21 +516,75 @@ function leavesHTML(spend, visible, wiltFrac) {
   }
   return SVG + out;
 }
-function barsHTML(spend, tappable, mk) {
-  var B = S.buckets, max = Math.max.apply(null, B.map(function (b) { return spend[b.id] || 0; })) || 1;
-  return B.slice().sort(function (a, b) { return (spend[b.id] || 0) - (spend[a.id] || 0); }).map(function (b) {
-    var inner = '<span class="n">' + esc(b.label) + '</span><div class="t"><div class="f" style="width:' + Math.round((spend[b.id] || 0) / max * 100) + '%;background:' + b.color + ';' + (spend[b.id] ? '' : 'border:none') + '"></div></div><span class="a">' + inr(spend[b.id] || 0) + '</span>';
-    return tappable ? '<button class="bar" onclick="openBucket(\'' + b.id + '\'' + (mk ? ',\'' + mk + '\'' : '') + ')" aria-label="' + esc(b.label) + ', ' + inr(spend[b.id] || 0) + '">' + inner + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'
-      : '<div class="bar static">' + inner + '</div>';
-  }).join('');
-}
 function total(spend) { return S.buckets.reduce(function (a, b) { return a + (spend[b.id] || 0); }, 0); }
 function health() { return Math.max(0, 100 - 5 * S.pending.length); }
 
+/* ---------- the income bar ---------- */
+function above(spend) { var o = {}; Object.keys(spend).forEach(function (k) { o[k] = Math.max(0, spend[k] || 0); }); return o; }
+function used() { return total(S.spend) + S.waiting; }
+/** Money left to spend, once savings are set aside. Below zero means it is coming out of savings, then past the income itself. */
+function free() { return S.income - S.goal - used(); }
+function leftText(v) { return v >= 0 ? inr(v) + ' left' : -v > S.goal ? inr(-v - S.goal) + ' over' : inr(-v) + (S.goal ? ' into savings' : ' over'); }
+/** Draws into the same pieces every time, so a refund visibly shrinks its bucket. */
+function paintBar(el, spend, grey, income, tap, goal) {
+  var pos = above(spend), sum = total(pos) + grey, whole = Math.max(income, sum) || 1, seen = {};
+  var parts = S.buckets.slice().sort(function (a, b) { return (pos[b.id] || 0) - (pos[a.id] || 0); }).map(function (b) { return { id: b.id, label: b.label, color: b.color, v: pos[b.id] || 0 }; });
+  parts.push({ id: '_grey', label: 'Unsorted', v: grey });
+  parts.push({ id: '_save', label: 'Savings', v: Math.min(goal || 0, Math.max(0, income - sum)) });
+  parts.forEach(function (p, i) {
+    seen[p.id] = true;
+    var s = el.querySelector('[data-p="' + p.id + '"]');
+    if (!s) {
+      s = document.createElement(tap ? 'button' : 'span'); s.dataset.p = p.id; s.className = 'seg'; s.style.width = '0%'; el.appendChild(s);
+      if (tap) s.addEventListener('click', function () { if (p.id === '_grey') go('sort'); else if (p.id === '_save') go('plan'); else openBucket(p.id); });
+    }
+    s.style.order = i;
+    if (p.color) s.style.backgroundColor = p.color; else s.classList.add(p.id === '_save' ? 'save' : 'grey');
+    if (tap) { s.setAttribute('aria-label', p.label + ', ' + inr(p.v)); s.tabIndex = p.v > 0 ? 0 : -1; }
+    s.classList.toggle('none', !(p.v > 0));
+  });
+  Array.prototype.slice.call(el.children).forEach(function (s) { if (!seen[s.dataset.p]) s.remove(); });
+  el.offsetWidth; // so the next line animates from the old widths
+  parts.forEach(function (p) { el.querySelector('[data-p="' + p.id + '"]').style.width = p.v / whole * 100 + '%'; });
+}
+/** Where savings begin, shown once spending has gone past it. */
+function paintMark(el, income, goal, spent) {
+  var show = goal > 0 && spent > income - goal;
+  el.style.display = show ? '' : 'none';
+  el.style.left = (income - goal) / Math.max(income, spent) * 100 + '%';
+}
+/** Rolls a "left" figure from what it last showed to the new one. */
+function roll(el, to, text) {
+  text = text || leftText;
+  var from = el.rollTo === undefined ? to : el.rollTo, t0 = performance.now();
+  cancelAnimationFrame(el.raf); el.rollTo = to;
+  var step = function (t) {
+    var k = RM ? 1 : Math.min(1, Math.max(0, (t - t0) / 600)), v = from + (to - from) * (1 - Math.pow(1 - k, 3));
+    el.textContent = text(v); if (k < 1) el.raf = requestAnimationFrame(step);
+  };
+  if (from === to) el.textContent = text(to); else step(t0);
+}
+var CHEV = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+function keyHTML(spend, back, grey, mk) {
+  return S.buckets.slice().sort(function (a, b) { return (spend[b.id] || 0) - (spend[a.id] || 0); }).map(function (b) {
+    return '<button class="krow" onclick="openBucket(\'' + b.id + '\'' + (mk ? ',\'' + mk + '\'' : '') + ')"><i style="background:' + b.color + '"></i><span class="n">' + esc(b.label) + '</span>' +
+      (back && back[b.id] ? '<span class="tag">' + inr(back[b.id]) + ' back</span>' : '<span></span>') + '<span class="a">' + (spend[b.id] < 0 ? '\u2212' : '') + inr(Math.abs(spend[b.id] || 0)) + '</span>' + CHEV + '</button>';
+  }).join('') + (grey ? '<button class="krow" onclick="go(\'sort\')"><i class="grey"></i><span class="n">Unsorted</span><span></span><span class="a">' + inr(grey) + '</span>' + CHEV + '</button>' : '');
+}
+function saveRow() {
+  if (!S.moneyIn || beforeBar()) return '';
+  if (!S.income) return '<button class="krow" onclick="go(\'plan\')"><i class="save"></i><span class="n">Savings goal</span>' + (S.goalSet ? '<span></span>' : '<span class="tag gold">Set up ' + esc(S.monthName) + '</span>') + '<span class="a">' + (S.goal ? inr(S.goal) : S.goalSet ? 'No goal' : '') + '</span>' + CHEV + '</button>';
+  var kept = Math.min(S.goal, Math.max(0, S.income - used()));
+  if (S.goalSet && !S.goal) return '<button class="krow" onclick="go(\'plan\')"><i></i><span class="n">Savings</span><span></span><span class="a">No goal</span>' + CHEV + '</button>';
+  return '<button class="krow" onclick="go(\'plan\')"><i class="save"></i><span class="n">Savings</span>' + (S.goalSet ? (kept < S.goal ? '<span class="tag gold">of ' + inr(S.goal) + '</span>' : '<span></span>') : '<span class="tag gold">Set up ' + esc(S.monthName) + '</span>') + '<span class="a">' + (S.goal || S.goalSet ? inr(kept) : '') + '</span>' + CHEV + '</button>';
+}
+var FRUIT = [[62, 128], [98, 84], [146, 62], [176, 92], [214, 58], [252, 96], [292, 128], [306, 172]];
+function fruitHTML() { return FRUIT.map(function (p) { return '<div class="fruit" style="left:' + p[0] + 'px;top:' + p[1] + 'px"></div>'; }).join(''); }
+
 /* ---------- screens ---------- */
-function go(s) { screen = s; if (s === 'setup') openSetup(); closeSheet(); render(); window.scrollTo(0, 0); }
+function go(s) { screen = s; if (s === 'setup') openSetup(); if (s === 'sort') toast = ''; closeSheet(); $('note').classList.remove('on'); render(); if (s === 'plan') renderPlan(); window.scrollTo(0, 0); }
 function render() {
-  ['install', 'setup', 'tree', 'sort', 'past', 'month', 'bucket', 'buckets'].forEach(function (n) { $('s-' + n).classList.toggle('on', n === screen); });
+  ['install', 'setup', 'tree', 'sort', 'past', 'month', 'bucket', 'buckets', 'in', 'finish', 'plan'].forEach(function (n) { $('s-' + n).classList.toggle('on', n === screen); });
   paintStrip();
   if (!S) return;
   if (screen === 'tree') renderTree();
@@ -422,54 +592,204 @@ function render() {
   if (screen === 'past') renderPast();
   if (screen === 'bucket') renderBucket();
   if (screen === 'buckets') renderBuckets();
+  if (screen === 'in') renderIn();
+  if (screen === 'finish') renderFinish();
 }
 function renderTree() {
-  var n = S.pending.length;
-  $('t-eyebrow').textContent = S.today + ' \u00B7 ' + S.streak + (S.streak === 1 ? ' NIGHT' : ' NIGHTS');
+  var n = S.pending.length, u = used(), newIn = S.pending.filter(function (t) { return t.dir === 'in'; }).length;
+  if (startMonth()) return;
+  $('t-eyebrow').textContent = S.today;
   $('t-title').textContent = S.monthName + ' tree';
-  var grown = Math.max(24, Math.round(LV.length * S.dayOfMonth / S.daysInMonth));
-  $('t-tree').innerHTML = leavesHTML(S.spend, grown, (100 - health()) / 100);
-  $('t-health').textContent = health() + '%';
-  $('t-tonight').textContent = n ? n + ' to sort' : 'All sorted';
-  $('t-msofar').textContent = S.monthName.toUpperCase() + ' SO FAR';
-  $('t-total').textContent = inr(total(S.spend));
-  $('t-bars').innerHTML = barsHTML(S.spend, true);
+  $('t-sub').textContent = health() + '% healthy, ' + plural(S.streak, 'night') + ' in a row';
+  $('t-tree').innerHTML = leavesHTML(above(S.spend), Math.max(24, Math.round(LV.length * S.dayOfMonth / S.daysInMonth)), (100 - health()) / 100);
+  var f = free(), dip = f < 0 && S.goal && -f <= S.goal, known = S.income > 0;
+  // With no income on record yet there is nothing to measure against, so the bar shows only how spending is split.
+  roll($('t-left'), known ? f : u, !known ? function (v) { return inr(v) + ' spent'; } : dip ? function (v) { return inr(Math.abs(v)); } : null);
+  $('t-left').classList.toggle('long', !known);
+  $('t-left').classList.toggle('over', known && f < 0 && !dip);
+  $('t-used').textContent = !known ? (!S.moneyIn ? 'This month so far' : beforeBar() ? 'Your income bar starts in ' + monthLabel(S.barFrom) : S.credits.some(function (c) { return c.kind === 'income' && c.forMonth > S.key; }) ? 'Your salary is kept for ' + monthLabel(shiftMonth(S.key, 1)) : 'What is left shows here once your salary is in') : dip ? 'into your ' + inr(S.goal) + ' savings. ' + inr(u) + ' used of ' + inr(S.income) : inr(u) + ' used of ' + inr(S.income) + (S.goal ? ', ' + inr(S.goal) + ' set aside' : '');
+  $('t-exp').style.display = S.expected ? '' : 'none';
+  $('t-exp').innerHTML = '<span class="tag notin">Salary not in yet</span> Using ' + esc(S.expectedFrom) + '\u2019s for now';
+  $('t-bar').classList.toggle('expected', S.expected);
+  paintBar($('t-bar'), S.spend, S.waiting, S.income, true, known ? S.goal : 0);
+  paintMark($('t-mark'), S.income, known ? S.goal : 0, u);
+  $('t-in').style.display = S.moneyIn ? '' : 'none';
+  $('t-in').innerHTML = 'Money in' + (newIn ? '<span class="badge">' + newIn + ' new</span>' : '');
+  $('t-key').innerHTML = saveRow() + keyHTML(S.spend, S.back, S.waiting);
+  if (salaryLanded()) {
+    $('note').classList.add('on');
+    $('note-text').innerHTML = '<b>' + inr(S.received) + ' is in.</b> Your month has started.';
+  } else if (dip && store.get('warned') !== S.key) later(dipSheet, 900);
   $('t-start').disabled = !n;
-  $('t-start').textContent = n ? 'Start tonight\u2019s sort' : 'Nothing to sort';
+  $('t-start').style.display = n ? '' : 'none';
+  $('t-start').textContent = 'Sort tonight\u2019s ' + n;
 }
+
+function goalText(m) {
+  return m.goal === null || m.goal === undefined || !m.income ? '' : !m.goal ? 'No savings goal that month.' : m.met ? 'You beat your ' + inr(m.goal) + ' savings goal, so your tree grew golden fruit.' : 'Your savings goal was ' + inr(m.goal) + '.';
+}
+/* Waits a moment so the bar is seen first. Dropped if the person has moved on. */
+var laterT = 0;
+function later(fn, ms) { clearTimeout(laterT); laterT = setTimeout(function () { if (screen === 'tree') fn(); }, ms); }
+/** True once a month, the first time this month's income shows on the tree. */
+function salaryLanded() {
+  if (!S.received || (S.salary && !S.salaryIn) || store.get('paid') === S.key) return false;
+  store.set('paid', S.key);
+  return true;
+}
+function dipSheet() {
+  if (!S.goal || free() >= 0 || drag) return; // the goal or the spending changed in the meantime
+  store.set('warned', S.key);
+  openSheet(sheetHead('You\u2019re crossing into your savings', '') +
+    '<div class="gnote" style="font-size:16px;margin-top:10px">You have used ' + inr(-free()) + ' of the ' + inr(S.goal) + ' you set aside for ' + esc(S.monthName) + '. You will only see this once a month.</div>' +
+    '<button class="big" style="margin-top:20px" onclick="closeSheet()">Okay</button><button class="opt" onclick="go(\'plan\')">Change my goal</button>');
+}
+
+/* ---------- the start of a month: last month's tree, one question, then a new tree ---------- */
+/** In the first week, opens last month's tree and the savings question once. After that a tag on the home screen is enough. */
+function startMonth() {
+  if (!S.moneyIn || S.goalSet || S.dayOfMonth > 7 || S.key !== monthOf(Date.now()) || store.get('start') === S.key) return false;
+  go(S.past.length ? 'finish' : 'plan');
+  return true;
+}
+function renderFinish() {
+  var p = S.past[0], over = p.income - total(p.spend);
+  $('f-title').textContent = p.short + ' is done';
+  $('f-sub').textContent = p.nights + ' of ' + p.days + ' nights kept';
+  $('f-tree').innerHTML = leavesHTML(above(p.spend), LV.length, Math.max(0, (p.days - p.nights) / p.days)) + (p.met ? fruitHTML() : '');
+  $('f-left').textContent = !p.income ? inr(total(p.spend)) + ' spent' : over < 0 ? inr(-over) + ' over' : inr(over) + ' left over';
+  $('f-goal').textContent = goalText(p);
+  $('f-go').textContent = 'Plant ' + S.monthName + '\u2019s tree';
+  paintBar($('f-bar'), p.spend, 0, p.income, false, p.income ? p.goal : 0);
+}
+var noGoal = false;
+function renderPlan() {
+  var known = S.income > 0;
+  $('g-title').textContent = 'How much do you want to save in ' + S.monthName + '?';
+  $('g-min').textContent = known ? 'Aim for at least ' + inr(S.income * 0.1) + '. Between 10% and 20% of your salary is a good range.' : 'A good range is 10% to 20% of your salary. Suggested amounts show here once your salary has come in.';
+  $('g-base').textContent = !known ? '' : S.expected ? 'Your ' + S.monthName + ' salary is not in yet, so this uses ' + S.expectedFrom + '\u2019s ' + inr(S.salary.amount) + '.' : 'Based on this month\u2019s income of ' + inr(S.income) + '.';
+  $('g-chips').innerHTML = !known ? '' : [10, 15, 20].map(function (p) { return '<button data-v="' + Math.round(S.income * p / 100) + '" onclick="$(\'g-amt\').value=this.dataset.v;planTyped()"><b>' + inr(S.income * p / 100) + '</b>' + p + '%</button>'; }).join('');
+  noGoal = S.goalSet && !S.goal;
+  $('g-amt').value = S.goal || (known && !noGoal ? Math.round(S.income * 0.1) : '');
+  $('g-save').textContent = S.goalSet ? 'Save goal' : 'Plant my tree';
+  $('g-skip').textContent = S.goalSet ? 'Back' : S.goal ? 'Skip, keep ' + inr(S.goal) : 'Skip for now';
+  $('g-bar').classList.toggle('expected', S.expected);
+  $('g-bar').style.display = known ? '' : 'none';
+  planPreview();
+}
+function planTyped() { noGoal = $('g-amt').value.trim() !== '' && !planAmount(); planPreview(); }
+function planNone() { noGoal = true; $('g-amt').value = ''; planPreview(); }
+function planAmount() { return Number($('g-amt').value.replace(/[^0-9]/g, '')); }
+function planPreview() {
+  var v = planAmount(), known = S.income > 0;
+  $('g-amt').value = v ? v.toLocaleString('en-IN') : '';
+  var ok = (!known || v <= S.income) && (v > 0 || noGoal), rest = S.income - v - used();
+  $('g-pct').textContent = v && known ? Math.round(v / S.income * 100) + '%' : '';
+  $('g-amt').placeholder = noGoal ? 'No goal' : '0';
+  $('g-rs').style.display = noGoal ? 'none' : '';
+  $('g-none').setAttribute('aria-pressed', noGoal);
+  $('g-save').disabled = !ok;
+  $('g-left').textContent = !known ? '' : v > S.income ? 'That is more than your salary.' : rest < 0 ? (v ? inr(-rest) + ' of this is already spent.' : inr(-rest) + ' over your income') : inr(rest) + ' left to spend this month';
+  document.querySelectorAll('#g-chips button').forEach(function (b) { b.setAttribute('aria-pressed', Number(b.dataset.v) === v); });
+  if (known) paintBar($('g-bar'), S.spend, S.waiting, S.income, false, Math.min(v, S.income));
+}
+/** Saves or skips the goal. It shows straight away, and goes back to how it was if the sheet cannot be reached. */
+function plant(save) {
+  var fresh = !S.goalSet && store.get('start') !== S.key, amount = planAmount(), month = S.key;
+  if (save) {
+    if ($('g-save').disabled) return;
+    S.goal = amount; S.goalSet = true;
+    change('setGoal', month, amount).then(function (st) { keep(st); if (!drag && screen !== 'plan') render(); }).catch(function (e) {
+      setState(LAST.state); if (screen === 'tree') render();
+      showErr(e.code === 'offline' ? 'No connection, so your savings goal was not saved. Tap Savings to try again.' : e);
+    });
+  }
+  store.set('start', month);
+  go('tree');
+  if (fresh) { $('t-tree').classList.remove('grow'); $('t-tree').offsetWidth; $('t-tree').classList.add('grow'); }
+}
+
+/* Money in: where each credit went */
+function renderIn() {
+  var inc = S.credits.filter(function (t) { return t.kind === 'income' && t.forMonth === S.key; }), next = S.credits.filter(function (t) { return t.kind === 'income' && t.forMonth !== S.key; });
+  var back = S.credits.filter(function (t) { return t.kind === 'refund' || t.kind === 'back'; }), self = S.credits.filter(function (t) { return t.kind === 'self'; });
+  var wait = S.pending.filter(function (t) { return t.dir === 'in'; });
+  $('i-back').textContent = S.monthName;
+  $('i-total').textContent = inr(S.income);
+  $('i-total').style.display = S.income ? '' : 'none';
+  $('i-sub').textContent = beforeBar() ? 'Your income bar starts in ' + monthLabel(S.barFrom) + '.' : !S.income ? 'Nothing yet this month. Your salary, refunds and money from friends show up here.' : S.expected ? 'Your ' + S.monthName + ' salary is not in yet. This is ' + S.expectedFrom + '\u2019s, until the real one lands.' : 'Income for ' + S.monthName + '. This is the whole length of your bar.';
+  var sum = function (l) { return l.reduce(function (a, t) { return a + t.amount; }, 0); };
+  var group = function (title, note, list) {
+    if (!list.length) return '';
+    return '<div class="ghead"><span>' + esc(title) + '</span><span>' + inr(sum(list)) + '</span></div><div class="gnote">' + esc(note) + '</div><div class="list" style="margin-top:0">' + list.map(function (t) {
+      return '<button class="tx" onclick="creditSheet(\'' + t.id + '\')"><div style="min-width:0"><div class="n">' + esc(t.name) + '</div><div class="d">' + esc(t.when) + (BY[t.cat] ? ', off ' + esc(BY[t.cat].label) : '') + '</div></div><div class="a">+' + inr(t.amount) + '</div></button>';
+    }).join('') + '</div>';
+  };
+  $('i-list').innerHTML = (wait.length ? '<button class="big mint" onclick="go(\'sort\')">Sort ' + wait.length + ' new</button>' : '') +
+    group('Income', beforeBar() ? 'From before your income bar starts.' : 'Makes the bar longer.', inc) + group('Counts towards ' + monthLabel(shiftMonth(S.key, 1)), 'Kept for the next tree. Tap one to change that.', next) +
+    group('Came back to you', 'Refunds and friends paying you back. Shrinks the bucket it came from.', back) + group('Your own transfers', 'Ignored. Not income, not spending.', self);
+}
+function creditSheet(id) {
+  var t = creditById(id), opts = '';
+  if (!t) return;
+  if (t.kind === 'income') {
+    var own = monthOf(t.ts), other = t.forMonth === own ? shiftMonth(own, 1) : own;
+    if (!S.barFrom || other >= S.barFrom) opts += '<button class="opt" onclick="setIncomeMonth(\'' + id + '\',\'' + other + '\')">Count it towards ' + monthLabel(other) + '</button>';
+  }
+  opts += Object.keys(KINDS).filter(function (k) { return k !== t.kind; }).map(function (k) { return '<button class="opt" onclick="changeKind(\'' + id + '\',\'' + k + '\')">' + icon(KINDS[k].icon, 20) + 'This is ' + KINDS[k].a + '</button>'; }).join('');
+  if (t.cat) opts += '<button class="opt" onclick="askBucket(\'' + id + '\',\'' + t.kind + '\')">' + icon('bag', 20) + 'Take it off another bucket</button>';
+  openSheet(sheetHead(t.name, '+' + inr(t.amount) + ' \u00B7 ' + t.when) + opts);
+}
+function creditById(id) { return S.credits.concat(monthList() || []).filter(function (t) { return t.id === id && t.dir === 'in'; })[0]; }
+function setIncomeMonth(id, mk) { closeSheet(); change('setCredit', id, 'income', '', mk).then(afterChange).catch(showErr); }
+function changeKind(id, kind) { if (kind === 'refund' || kind === 'back') askBucket(id, kind); else pickBucket(id, kind, ''); }
+/** A credit still waiting is sorted like any card. One filed earlier is changed in the sheet. */
+function pickBucket(id, kind, cat) {
+  closeSheet();
+  if (S.pending.some(function (p) { return p.id === id; })) { fileCredit(id, kind, cat); renderSort(); flush(); }
+  else change('setCredit', id, kind, cat, '').then(afterChange).catch(showErr);
+}
+function monthLabel(mk) { return new Date(mk + '-15T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' }); }
+function shiftMonth(mk, n) { return new Date(Date.UTC(+mk.slice(0, 4), +mk.slice(5, 7) - 1 + n, 15)).toISOString().slice(0, 7); }
+
 function renderSort() {
-  var n = S.pending.length, done = sortedTonight.length, tot = n + done;
-  $('s-count').textContent = n ? (done + 1) + ' OF ' + tot : 'DONE';
-  $('s-segs').innerHTML = sortedTonight.map(function (c) { return '<div style="background:' + (BY[c] ? BY[c].color : '#5B5346') + '"></div>'; }).join('') + new Array(n + 1).join('<div></div>');
+  var n = S.pending.length, done = sortedTonight.length, t = S.pending[0], credit = n && t.dir === 'in';
+  $('s-count').textContent = n ? (done + 1) + ' OF ' + (n + done) : 'DONE';
+  $('s-segs').innerHTML = sortedTonight.map(function (c) { return '<div style="background:' + (c === 'in' ? '#7FD1AE' : BY[c] ? BY[c].color : '#5B5346') + '"></div>'; }).join('') + new Array(n + 1).join('<div></div>');
+  roll($('s-left'), S.income ? free() : used(), S.income ? null : function (v) { return inr(v) + ' spent'; });
+  $('s-bar').classList.toggle('expected', S.expected);
+  paintBar($('s-bar'), S.spend, S.waiting, S.income, false, S.income ? S.goal : 0);
   $('s-card').style.display = n ? 'flex' : 'none';
+  $('s-card').classList.toggle('credit', !!credit);
   $('s-done').style.display = n ? 'none' : 'flex';
-  $('s-donetext').textContent = outbox.length ? 'Your tree has its colour back. ' + (connected ? 'Saving to your sheet\u2026' : 'These sorts are safe on this phone and will save when you have a connection.') : 'Your tree has its colour back. Streak: ' + S.streak + (S.streak === 1 ? ' night.' : ' nights.');
+  $('s-hint').style.display = n ? '' : 'none';
+  $('s-donetext').textContent = (toast ? toast + ' ' : '') + (outbox.length ? 'Your tree has its colour back. ' + (connected ? 'Saving to your sheet\u2026' : 'These sorts are safe on this phone and will save when you have a connection.') : 'Your tree has its colour back. Streak: ' + plural(S.streak, 'night') + '.');
   if (n) {
-    var t = S.pending[0];
     shownId = t.id;
-    $('c-meta').textContent = t.when;
-    $('c-amt').textContent = inr(t.amount);
-    $('c-who').textContent = t.merchant;
-    $('c-src').textContent = t.source;
+    $('c-meta').textContent = t.when; $('c-in').textContent = credit ? 'Money in' : '';
+    $('c-amt').textContent = (credit ? '+' : '') + inr(t.amount);
+    $('c-who').textContent = t.name; $('c-src').textContent = t.note || t.source;
   }
-  $('s-hint').textContent = toast || 'Drag the card onto a bucket, or tap one.';
+  $('s-hint').textContent = (toast ? toast + '\n' : '') + (credit ? 'What kind of money is this?' : toast ? '' : 'Drag the card onto a bucket, or tap one.');
   $('s-undo').style.visibility = lastSort ? 'visible' : 'hidden';
-  var sig = S.buckets.map(function (b) { return b.id + b.label + b.color + b.icon; }).join('|');
-  if (sig !== gridSig) {
-    gridSig = sig;
-    var B = S.buckets, cnt = B.length, h = cnt <= 4 ? 124 : cnt <= 6 ? 96 : 80;
-    $('sort-grid').innerHTML = B.map(function (b, i) {
-      var wide = cnt % 2 === 1 && i === cnt - 1;
-      return '<button class="bucket' + (wide ? ' wide' : '') + '" data-bucket="' + b.id + '" style="height:' + (wide ? Math.min(h, 84) : h) + 'px;background:' + b.color + ';color:' + ink(b.color) + '" onclick="tapSort(\'' + b.id + '\')">' + icon(b.icon, cnt > 6 ? 24 : 28) + '<span>' + esc(b.label) + '</span></button>';
-    }).join('');
-  }
+  var sig = credit ? 'in' : n ? S.buckets.map(function (b) { return b.id + b.label + b.color + b.icon; }).join('|') : 'none';
+  if (sig === gridSig) return;
+  gridSig = sig;
+  var B = S.buckets, cnt = B.length, h = cnt <= 4 ? 110 : cnt <= 6 ? 88 : 76;
+  $('sort-grid').innerHTML = !n ? '' : credit ? Object.keys(KINDS).map(function (k) {
+    var K = KINDS[k];
+    return '<button class="bucket kind" data-bucket="' + k + '" onclick="tapSort(\'' + k + '\')"><span class="kchip" style="background:' + K.color + '">' + icon(K.icon, 20) + '</span><span>' + K.label + '<small>' + K.sub + '</small></span></button>';
+  }).join('') : B.map(function (b, i) {
+    var wide = cnt % 2 === 1 && i === cnt - 1;
+    return '<button class="bucket' + (wide ? ' wide' : '') + '" data-bucket="' + b.id + '" style="height:' + (wide ? 72 : h) + 'px;background:' + b.color + ';color:' + ink(b.color) + '" onclick="tapSort(\'' + b.id + '\')">' + icon(b.icon, cnt > 6 ? 24 : 28) + '<span>' + esc(b.label) + '</span></button>';
+  }).join('');
 }
 function renderPast() {
   $('p-backlabel').textContent = S.monthName;
   if (!S.past.length) { $('p-grid').innerHTML = '<div class="empty" style="grid-column:span 2">Your first past tree appears when ' + esc(S.monthName) + ' ends.</div>'; return; }
   $('p-grid').innerHTML = S.past.map(function (m, i) {
     var top = topBucket(m.spend);
-    return '<button class="mcard" onclick="openMonth(' + i + ')"><div class="mthumb" aria-hidden="true"><div class="tree">' + leavesHTML(m.spend, LV.length, Math.max(0, (m.days - m.nights) / m.days)) + '</div></div>' +
+    return '<button class="mcard" onclick="openMonth(' + i + ')"><div class="mthumb" aria-hidden="true"><div class="tree">' + leavesHTML(above(m.spend), LV.length, Math.max(0, (m.days - m.nights) / m.days)) + (m.met ? fruitHTML() : '') + '</div></div>' +
       '<div style="font-size:17px;font-weight:800;margin-top:4px">' + esc(m.short) + '</div>' +
       '<div class="row" style="font-size:12px;font-weight:600;color:var(--sub)"><span>' + inr(total(m.spend)) + '</span><span>' + esc(top ? top.label : '') + '</span></div></button>';
   }).join('');
@@ -481,11 +801,13 @@ function openMonth(i) {
   loadMonthTx(m.key);
   $('m-title').textContent = m.short + ' tree';
   $('m-nights').textContent = m.nights + ' OF ' + m.days + ' NIGHTS';
-  $('m-tree').innerHTML = leavesHTML(m.spend, LV.length, Math.max(0, (m.days - m.nights) / m.days));
+  $('m-tree').innerHTML = leavesHTML(above(m.spend), LV.length, Math.max(0, (m.days - m.nights) / m.days)) + (m.met ? fruitHTML() : '');
   $('m-total').textContent = inr(total(m.spend));
   $('m-top').textContent = top ? top.label : '';
-  $('m-bars').innerHTML = barsHTML(m.spend, true, m.key);
+  $('m-used').textContent = m.income ? inr(total(m.spend)) + ' used of ' + inr(m.income) + '. ' + goalText(m) : '';
+  $('m-key').innerHTML = keyHTML(m.spend, null, 0, m.key);
   go('month');
+  paintBar($('m-bar'), m.spend, 0, m.income, false, m.income ? m.goal : 0);
 }
 function loadMonthTx(mk) {
   return call('getMonthTx', mk).then(function (list) {
@@ -512,11 +834,12 @@ function renderBucket() {
     $('b-title').textContent = b.label; $('b-total').textContent = ''; $('b-count').textContent = '';
     $('b-pie').innerHTML = '<div class="empty" style="margin-top:0">' + (monthFailed[openMonthKey] ? 'These payments need a connection the first time you open them.' : 'Loading\u2026') + '</div>'; $('b-listhead').style.display = 'none'; $('b-list').innerHTML = ''; return;
   }
-  var txs = bucketTx(), sum = txs.reduce(function (a, t) { return a + t.amount; }, 0);
+  var txs = bucketTx(), out = txs.filter(function (t) { return t.dir !== 'in'; }), sum = out.reduce(function (a, t) { return a + t.amount; }, 0), came = 0;
+  txs.forEach(function (t) { if (t.dir === 'in') came += t.amount; });
   $('b-chip').style.background = b.color; $('b-chip').style.color = ink(b.color); $('b-chip').innerHTML = icon(b.icon, 22);
   $('b-title').textContent = b.label;
-  $('b-total').textContent = inr(sum);
-  $('b-count').textContent = txs.length + (txs.length === 1 ? ' PAYMENT' : ' PAYMENTS');
+  $('b-total').textContent = (sum < came ? '\u2212' : '') + inr(Math.abs(sum - came));
+  $('b-count').textContent = came ? 'AFTER ' + inr(came) + ' BACK' : txs.length + (txs.length === 1 ? ' PAYMENT' : ' PAYMENTS');
   if (!txs.length) {
     $('b-pie').innerHTML = '<div class="empty" style="margin-top:0">Nothing in ' + esc(b.label) + (past ? ' in ' + esc(past.short) + '.' : ' yet this month.') + '</div>';
     $('b-listhead').style.display = 'none'; $('b-list').innerHTML = ''; return;
@@ -524,7 +847,7 @@ function renderBucket() {
   $('b-listhead').style.display = '';
   // group by vendor name, so renamed vendors merge
   var by = {};
-  txs.forEach(function (t) { by[t.name] = (by[t.name] || 0) + t.amount; });
+  out.forEach(function (t) { by[t.name] = (by[t.name] || 0) + t.amount; });
   var groups = Object.keys(by).map(function (n) { return { name: n, amt: by[n] }; }).sort(function (a, c) { return c.amt - a.amt; });
   var slices = groups.slice(0, 5);
   if (groups.length > 5) slices.push({ name: 'Others (' + (groups.length - 5) + ')', amt: groups.slice(5).reduce(function (a, g) { return a + g.amt; }, 0), other: true });
@@ -534,7 +857,7 @@ function renderBucket() {
     return '<div class="lg"><i style="background:' + s.color + '"></i><span class="n">' + esc(s.name) + '</span><span class="p">' + Math.round(s.amt / sum * 100) + '%</span></div>';
   }).join('') + '</div>';
   $('b-list').innerHTML = txs.map(function (t) {
-    return '<button class="tx" onclick="txSheet(\'' + t.id + '\')"><div style="min-width:0"><div class="n">' + esc(t.name) + '</div><div class="d">' + esc(t.when) + '</div></div><div class="a">' + inr(t.amount) + '</div></button>';
+    return '<button class="tx" onclick="' + (t.dir === 'in' ? 'creditSheet' : 'txSheet') + '(\'' + t.id + '\')"><div style="min-width:0"><div class="n">' + esc(t.name) + '</div><div class="d">' + esc(t.when) + '</div></div><div class="a' + (t.dir === 'in' ? ' in">+' : '">') + inr(t.amount) + '</div></button>';
   }).join('');
 }
 function donut(slices, sum) {
@@ -646,33 +969,83 @@ function doDelete(id, moveTo) {
 }
 
 /* ---------- sorting ---------- */
+var KINDS = {
+  income: { label: 'Income', a: 'income', sub: 'Adds to your bar', icon: 'money', color: '#7FD1AE' },
+  refund: { label: 'Refund', a: 'a refund', sub: 'Comes off its bucket', icon: 'bag', color: '#7FD1AE' },
+  back: { label: 'Paid back', a: 'a friend paying me back', sub: 'Comes off a bucket', icon: 'heart', color: '#7FD1AE' },
+  self: { label: 'My own transfer', a: 'my own transfer', sub: 'Ignored', icon: 'dots', color: '#CFC6B4' }
+};
+function target(id) { return KINDS[id] || BY[id]; }
 var shownId = null;
 function monthOf(ts) { return new Date(ts + 330 * 60000).toISOString().slice(0, 7); } // in India time
 /** Shows a sort on the tree straight away. Payments the sheet has already filed are skipped, so nothing counts twice. */
 function lay(o) {
-  var mine = {}, thisMonth = monthOf(Date.now());
+  var mine = {};
   o.txs.forEach(function (t) { mine[t.id] = true; });
   S.pending = S.pending.filter(function (p) {
     if (!mine[p.id]) return true;
-    if (monthOf(p.ts) === thisMonth) S.spend[o.cat] = (S.spend[o.cat] || 0) + p.amount;
+    if (o.kind) layCredit(p, o);
+    else if (monthOf(p.ts) === S.key) S.spend[o.cat] = (S.spend[o.cat] || 0) + p.amount;
     return false;
   });
 }
+/** True before the first month that is measured against income. */
+function beforeBar() { return !!S.barFrom && S.key < S.barFrom; }
+function layCredit(p, o) {
+  if (monthOf(p.ts) !== S.key) return;
+  // The sheet says which month income counts towards: a salary that lands late in a month is for the next one.
+  p.kind = o.kind; p.cat = o.cat; p.forMonth = o.kind === 'income' ? p.countsFor || S.key : '';
+  S.credits.unshift(p);
+  if (o.kind === 'income') {
+    if (p.forMonth !== S.key || beforeBar()) return;
+    S.received += p.amount;
+    if (S.salary && ((p.key === S.salary.key && p.key.indexOf('/') < 0) || p.amount >= S.salary.amount / 2)) S.salaryIn = true;
+  } else if (o.cat) {
+    S.spend[o.cat] = (S.spend[o.cat] || 0) - p.amount;
+    S.back[o.cat] = (S.back[o.cat] || 0) + p.amount;
+  }
+}
 function applyOutbox() { outbox.forEach(lay); }
-/** Files the top card, and any others waiting from the same vendor, just as the sheet will. */
-function fileLocally(cat) {
-  // File the card that is on screen, even if a refresh has just changed the order of the pile.
+/** Files the card on screen, even if a refresh has just changed the order of the pile. */
+function fileLocally(where) {
   var t = S.pending.filter(function (p) { return p.id === shownId; })[0];
   if (!t) return; // it was sorted somewhere else in the meantime
-  var same = S.pending.filter(function (p) { return p.key === t.key; });
-  var o = { id: t.id, cat: cat, who: t.merchant + ', ' + inr(t.amount), tried: false, txs: same.map(function (p) { return { id: p.id }; }) };
-  lay(o);
+  if (t.dir === 'in') {
+    // A refund goes back to the bucket its shop is known for. Otherwise the app asks which bucket.
+    if (where === 'refund' && BY[t.suggest]) fileCredit(t.id, 'refund', t.suggest);
+    else if (where === 'refund' || where === 'back') askBucket(t.id, where);
+    else fileCredit(t.id, where, '');
+    return;
+  }
+  var same = S.pending.filter(function (p) { return p.key === t.key && p.dir !== 'in'; });
+  file({ id: t.id, cat: where, who: t.name + ', ' + inr(t.amount) }, same);
+  toast = same.length > 1 ? 'Learned. Also sorted ' + (same.length - 1) + ' more from ' + t.name + '.'
+    : 'Learned. ' + t.name + ' goes to ' + BY[where].label + ' from now on.';
+}
+/** Files money in. Income and your own transfers are learned by sender, just as the sheet will. */
+function fileCredit(id, kind, cat) {
+  var t = S.pending.filter(function (p) { return p.id === id; })[0];
+  if (!t) return;
+  // A key with a slash is a short bank code that different people can share, so transfers are not learned from it.
+  var learns = kind === 'income' || (kind === 'self' && t.key.indexOf('/') < 0);
+  file({ id: id, kind: kind, cat: cat, who: t.name + ', +' + inr(t.amount) }, S.pending.filter(function (p) { return p.id === id || (learns && p.dir === 'in' && p.key === t.key && (kind === 'self' || p.amount >= t.amount / 2)); }));
+  toast = kind === 'income' && t.countsFor > monthOf(t.ts) ? inr(t.amount) + ' is kept for ' + monthLabel(t.countsFor) + '.' : kind === 'income' ? 'Learned. ' + t.name + ' is income from now on.' : kind === 'self' ? (learns ? 'Ignored. It will skip these from now on.' : 'Ignored.') : inr(t.amount) + ' came off ' + BY[cat].label + '.';
+}
+/** Shows a sort straight away and queues it for the sheet. */
+function file(o, cards) {
+  o.tried = false; o.txs = cards.map(function (p) { return { id: p.id }; });
+  lay(o); measure();
   outbox.push(o);
   if (!store.set('outbox', outbox)) showErr('This phone is not letting the app keep a copy. Stay on this screen until your sorts are saved.');
-  same.forEach(function () { sortedTonight.push(cat); });
+  cards.forEach(function () { sortedTonight.push(o.kind ? 'in' : o.cat); });
   lastSort = o;
-  toast = same.length > 1 ? 'Learned. Also sorted ' + (same.length - 1) + ' more from ' + t.merchant + '.'
-    : 'Learned. ' + t.merchant + ' goes to ' + BY[cat].label + ' from now on.';
+}
+function askBucket(id, kind) {
+  var t = S.pending.filter(function (p) { return p.id === id; })[0] || creditById(id);
+  if (!t) return;
+  openSheet(sheetHead('Take it off which bucket?', t.name + ' \u00B7 +' + inr(t.amount)) + '<div class="bchips">' + S.buckets.map(function (b) {
+    return '<button class="bchip" style="background:' + b.color + ';color:' + ink(b.color) + '" onclick="pickBucket(\'' + id + '\',\'' + kind + '\',\'' + b.id + '\')">' + icon(b.icon, 20) + esc(b.label) + '</button>';
+  }).join('') + '</div>');
 }
 /** Sends every unsaved sort in one go. They stay on the phone until the sheet says it has them. */
 var flushing = null;
@@ -685,7 +1058,7 @@ function flush() {
   batch.forEach(function (o) { o.tried = true; });
   store.set('outbox', outbox);
   writes++;
-  flushing = call('sortMany', batch.map(function (o) { return { id: o.id, cat: o.cat }; })).then(function (res) {
+  flushing = call('sortMany', batch.map(function (o) { return o.kind ? { id: o.id, kind: o.kind, cat: o.cat } : { id: o.id, cat: o.cat }; })).then(function (res) {
     writes++;
     outbox = outbox.filter(function (o) { return batch.indexOf(o) < 0; });
     store.set('outbox', outbox);
@@ -741,8 +1114,8 @@ function paintSnap() {
     el.classList.toggle('on', !!on);
     el.classList.toggle('dim', !!snap && !on);
   });
-  card.style.boxShadow = '5px 5px 0 ' + (snap && BY[snap.id] ? BY[snap.id].color : '#E8A317');
-  $('s-hint').textContent = snap ? 'Let go to file in ' + BY[snap.id].label : (drag ? 'Bring it close to a bucket' : (toast || 'Drag the card onto a bucket, or tap one.'));
+  card.style.boxShadow = '5px 5px 0 ' + (snap && target(snap.id) ? target(snap.id).color : '#E8A317');
+  $('s-hint').textContent = snap ? 'Let go to file in ' + target(snap.id).label : (drag ? 'Bring it close to a bucket' : (toast || 'Drag the card onto a bucket, or tap one.'));
   $('s-hint').style.color = drag ? '#1B1B1B' : '';
   $('s-ghost').style.opacity = drag ? .35 : 0;
 }

@@ -18,13 +18,14 @@ var demoSend = (function () {
     ['QuickBasket', 'qcom', 140, 760, 6], ['Ten Minute Mart', 'qcom', 90, 420, 3],
     ['Paper Boat Books', 'misc', 250, 900, 2], ['Green Cross Pharmacy', 'misc', 80, 640, 2]
   ];
-  var tx = [], names = {}, nights = {}, n = 0, seed = 7;
+  var credits = [], goals = {}, tx = [], names = {}, nights = {}, n = 0, seed = 7;
   function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
   function ist(ts) { return new Date(ts + IST); }
   function day(ts) { return ist(ts).toISOString().slice(0, 10); }
   function add(ts, name, amount, cat) { tx.push({ id: 'd' + (++n), ts: ts, amount: amount, orig: name, key: name.toUpperCase(), source: rnd() < 0.6 ? 'Bank account' : 'Credit card', cat: cat, stamp: 0 }); }
   function monthStart(back) { var d = ist(Date.now()); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - back, 1) - IST; }
 
+  function addIn(ts, name, amount, kind, cat) { credits.push({ id: 'c' + (++n), dir: 'in', ts: ts, amount: amount, orig: name, key: name.toUpperCase(), source: 'Bank account', kind: kind || '', cat: cat || '', month: kind === 'income' ? day(ts).slice(0, 7) : '', stamp: 0 }); }
   for (var back = 3; back >= 0; back--) {
     var from = monthStart(back), to = back ? monthStart(back - 1) : Date.now() - DAY;
     vendors.forEach(function (v) {
@@ -33,11 +34,17 @@ var demoSend = (function () {
         if (ts < to) add(ts, v[0], Math.round(v[2] + rnd() * (v[3] - v[2])), v[1]);
       }
     });
+    if (from + 2 * DAY < Date.now()) addIn(from + 2 * DAY, 'Kite & Co Salary', 40000, 'income');
+    if (back) goals[day(from + DAY).slice(0, 7)] = 6000;
     for (var t = from; t < to; t += DAY) if (back === 0 || rnd() > 0.15) nights[day(t)] = true;
   }
   [['Marigold Sweets', 340, 9], ['Rocket Rickshaw', 85, 7.5], ['Rocket Rickshaw', 120, 5], ['Lotus Laundry', 260, 4], ['Filter Kaapi House', 95, 2]].forEach(function (p) {
     add(Date.now() - p[2] * 3600000, p[0], p[1], '');
   });
+
+  addIn(Date.now() - 6 * 3600000, 'QuickBasket', 240);
+  addIn(Date.now() - 4.5 * 3600000, 'Meera', 600);
+  addIn(Date.now() - 3 * 3600000, 'Your savings account', 5000);
 
   function when(ts) {
     var d = ist(ts), h = d.getUTCHours();
@@ -45,8 +52,16 @@ var demoSend = (function () {
   }
   function view(t) { return { id: t.id, amount: t.amount, key: t.key, name: names[t.key] || t.orig, orig: t.orig, renamed: !!names[t.key], cat: t.cat, when: when(t.ts), ts: t.ts }; }
   function inMonth(mk) { return tx.filter(function (t) { return t.cat && day(t.ts).slice(0, 7) === mk; }).sort(function (a, b) { return b.ts - a.ts; }); }
+  function viewIn(c) { return { id: c.id, dir: 'in', amount: c.amount, key: c.key, name: names[c.key] || c.orig, orig: c.orig, source: c.source, kind: c.kind, cat: c.cat, forMonth: c.month, when: when(c.ts), ts: c.ts }; }
+  function backIn(mk) { return credits.filter(function (c) { return c.cat && day(c.ts).slice(0, 7) === mk; }); }
+  function netSpend(mk) { var o = spend(inMonth(mk)); backIn(mk).forEach(function (c) { o[c.cat] -= c.amount; }); return o; }
+  function monthList(mk) { return inMonth(mk).map(view).concat(backIn(mk).map(viewIn)).sort(function (a, b) { return b.ts - a.ts; }); }
+  function income(mk) { return credits.reduce(function (a, c) { return a + (c.kind === 'income' && c.month === mk ? c.amount : 0); }, 0); }
+  function goalFor(mk) { var m = Object.keys(goals).filter(function (g) { return g <= mk; }).sort().pop(); return m ? goals[m] : null; }
+  function sum(o) { return Object.keys(o).reduce(function (a, k) { return a + o[k]; }, 0); }
+  function setIn(c, kind, cat, month) { c.kind = kind; c.cat = kind === 'refund' || kind === 'back' ? cat : ''; c.month = kind === 'income' ? month || day(c.ts).slice(0, 7) : ''; }
   function spend(list) { var o = {}; buckets.forEach(function (b) { o[b.id] = 0; }); list.forEach(function (t) { o[t.cat] += t.amount; }); return o; }
-  function keepNight() { if (!tx.some(function (t) { return !t.cat; })) nights[day(Date.now())] = true; }
+  function keepNight() { if (!tx.some(function (t) { return !t.cat; }) && !credits.some(function (c) { return !c.kind; })) nights[day(Date.now())] = true; }
   function find(id) { return tx.filter(function (t) { return t.id === id; })[0]; }
   function known(id) { return buckets.some(function (b) { return b.id === id; }); }
 
@@ -58,25 +73,41 @@ var demoSend = (function () {
       today: (label({ weekday: 'short' })(d) + ' ' + d.getUTCDate() + ' ' + label({ month: 'short' })(d)).toUpperCase(),
       monthName: label({ month: 'long' })(d), dayOfMonth: d.getUTCDate(),
       daysInMonth: new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(),
-      spend: spend(inMonth(mk)), buckets: buckets, monthTx: inMonth(mk).map(view), maxBuckets: 8,
+      spend: netSpend(mk), buckets: buckets, monthTx: monthList(mk), maxBuckets: 8,
       pending: tx.filter(function (t) { return !t.cat; }).sort(function (a, b) { return a.ts - b.ts; }).map(function (t) {
         return { id: t.id, key: t.key, amount: t.amount, merchant: names[t.key] || t.orig, source: t.source, when: when(t.ts), ts: t.ts };
       }),
       streak: streak, clearedToday: !!nights[day(now)],
       past: [1, 2, 3].map(function (b) {
         var first = ist(monthStart(b)), key = first.toISOString().slice(0, 7), days = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
-        return { key: key, name: label({ month: 'long' })(first) + ' ' + first.getUTCFullYear(), short: label({ month: 'long' })(first), spend: spend(inMonth(key)),
+        var inc = income(key), net = netSpend(key);
+        return { key: key, income: inc, goal: goalFor(key), met: goalFor(key) > 0 && inc - sum(net) >= goalFor(key), name: label({ month: 'long' })(first) + ' ' + first.getUTCFullYear(), short: label({ month: 'long' })(first), spend: net,
           nights: Object.keys(nights).filter(function (x) { return x.slice(0, 7) === key; }).length, days: days };
-      })
+      }),
+      key: mk, received: income(mk), salary: { key: 'KITE & CO SALARY', amount: 40000, from: label({ month: 'long' })(ist(monthStart(1))) }, salaryIn: income(mk) > 0,
+      back: backIn(mk).reduce(function (o, c) { o[c.cat] = (o[c.cat] || 0) + c.amount; return o; }, spend([])),
+      credits: credits.filter(function (c) { return c.kind && (day(c.ts).slice(0, 7) === mk || c.month === mk); }).map(viewIn).reverse(),
+      pendingIn: credits.filter(function (c) { return !c.kind; }).map(function (c) {
+        var bought = tx.filter(function (t) { return t.key === c.key && t.cat; })[0];
+        return Object.assign(viewIn(c), { suggest: bought ? bought.cat : '' });
+      }),
+      goal: goalFor(mk), goalSet: goals[mk] !== undefined
     };
   }
 
   var api = {
     getState: state,
-    getMonthTx: function (mk) { return inMonth(mk).map(view); },
+    getMonthTx: monthList,
+    setGoal: function (mk, amount) { goals[mk] = amount; return state(); },
+    setCredit: function (id, kind, cat, month) { setIn(credits.filter(function (c) { return c.id === id; })[0], kind, cat, month); keepNight(); return state(); },
     sortMany: function (list) {
       var stamp = Date.now();
       var results = list.map(function (s) {
+        if (s.kind) {
+          var c = credits.filter(function (x) { return x.id === s.id; })[0];
+          if (!c.kind) { setIn(c, s.kind, s.cat); c.stamp = stamp; }
+          return { id: s.id, ok: true };
+        }
         var t = find(s.id);
         if (!known(s.cat)) return { id: s.id, ok: false, error: 'That bucket no longer exists.' };
         if (!t) return { id: s.id, ok: false, error: 'That payment is no longer in the sheet.' };
@@ -87,6 +118,8 @@ var demoSend = (function () {
       return { state: state(), results: results };
     },
     undoSort: function (id) {
+      var c = credits.filter(function (x) { return x.id === id; })[0];
+      if (c) { setIn(c, '', ''); delete nights[day(Date.now())]; return state(); }
       var t = find(id), stamp = t.stamp;
       if (t.cat) { tx.forEach(function (x) { if (x.key === t.key && x.stamp === stamp) { x.cat = ''; x.stamp = 0; } }); delete nights[day(Date.now())]; }
       return state();
@@ -99,7 +132,7 @@ var demoSend = (function () {
       else buckets.push({ id: 'b' + Date.now().toString(36), label: b.label, color: b.color, icon: b.icon, order: buckets.length + 1 });
       return state();
     },
-    deleteBucket: function (id, to) { tx.forEach(function (t) { if (t.cat === id) t.cat = to; }); buckets = buckets.filter(function (b) { return b.id !== id; }); return state(); }
+    deleteBucket: function (id, to) { tx.concat(credits).forEach(function (t) { if (t.cat === id) t.cat = to; }); buckets = buckets.filter(function (b) { return b.id !== id; }); return state(); }
   };
 
   return function (fn, args) {
