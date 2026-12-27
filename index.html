@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Money Tree</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F3ECDD">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Money Tree">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: 'Bricolage Grotesque'; font-weight: 200 800; font-display: swap; src: url(fonts/bricolage-latin-ext.woff2) format('woff2'); unicode-range: U+100-2BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2113; }
+  @font-face { font-family: 'Bricolage Grotesque'; font-weight: 200 800; font-display: swap; src: url(fonts/bricolage-latin.woff2) format('woff2'); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212; }
+  :root { --bg:#F3ECDD; --ink:#1B1B1B; --sub:#5B5346; --wilt:#CFC6B4; --track:#E4DBC8; --card:#FFFBF2; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
+  body { overscroll-behavior: none; }
+  button, input { font-family: inherit; color: inherit; }
+  .app { max-width: 430px; margin: 0 auto; min-height: 100dvh; padding: calc(env(safe-area-inset-top) + 46px) 18px calc(env(safe-area-inset-bottom) + 18px); display: flex; flex-direction: column; }
+  .screen { display: none; flex: 1; flex-direction: column; }
+  .screen.on { display: flex; }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; color: var(--sub); }
+  h1, h2 { margin: 0; font-weight: 800; letter-spacing: -0.8px; line-height: 1.05; }
+  h1 { font-size: 34px; } h2 { font-size: 30px; }
+  .row { display: flex; justify-content: space-between; align-items: center; }
+  .pill { min-height: 40px; display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--ink); border-radius: 999px; padding: 0 12px; font-size: 13px; font-weight: 700; background: var(--bg); box-shadow: 2px 2px 0 var(--ink); cursor: pointer; }
+  .back { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; border: none; background: none; font-size: 15px; font-weight: 700; padding: 0 8px 0 0; cursor: pointer; }
+  .big { height: 56px; width: 100%; border-radius: 16px; border: 2px solid var(--ink); background: #C2185B; color: var(--bg); font-size: 17px; font-weight: 700; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; }
+  .big:disabled { background: var(--sub); box-shadow: none; opacity: .7; }
+  .ghostbtn { min-height: 44px; border: none; background: none; font-size: 14px; font-weight: 700; color: var(--sub); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 0; }
+  .tree { position: relative; width: 340px; height: 300px; align-self: center; flex-shrink: 0; }
+  .tree svg { position: absolute; inset: 0; }
+  .leaf { position: absolute; width: 18px; height: 9px; border-radius: 0 100% 0 100%; transform-origin: 2px 4.5px; box-shadow: 1.5px 1.5px 0 rgba(27,27,27,.2); transition: background .5s, transform .5s; }
+  .stat-num { font-size: 48px; font-weight: 800; line-height: 1; letter-spacing: -1.5px; }
+  .bars { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+  .bar { display: grid; grid-template-columns: 76px minmax(0,1fr) 72px 14px; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; min-height: 26px; width: 100%; border: none; background: none; padding: 0; text-align: left; cursor: pointer; }
+  .bar.static { grid-template-columns: 76px minmax(0,1fr) 72px; cursor: default; }
+  .bar .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar .t { height: 12px; border-radius: 6px; background: var(--track); }
+  .bar .f { height: 12px; border-radius: 6px; border: 1.5px solid var(--ink); transition: width .4s; min-width: 0; }
+  .bar .a { text-align: right; }
+  .segs { display: flex; gap: 4px; margin-top: 10px; }
+  .segs div { flex: 1; height: 6px; border-radius: 3px; background: #E0D6C2; }
+  .stage { height: 170px; position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 6px; }
+  .ghost { pointer-events: none; position: absolute; width: 240px; height: 120px; border-radius: 16px; border: 2px dashed var(--ink); opacity: 0; transition: opacity .15s; }
+  .card { position: relative; z-index: 5; width: 240px; height: 120px; border-radius: 16px; background: var(--card); border: 2px solid var(--ink); box-shadow: 5px 5px 0 #E8A317; padding: 12px 15px; display: flex; flex-direction: column; justify-content: space-between; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .card .meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--sub); }
+  .card .amt { font-size: 34px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+  .card .who { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hint { min-height: 38px; font-size: 14px; font-weight: 700; text-align: center; line-height: 1.35; color: var(--sub); }
+  .buckets { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .bucket { height: 124px; border-radius: 18px; border: 2px solid var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 700; cursor: pointer; padding: 0 8px; box-shadow: 3px 3px 0 rgba(27,27,27,.25); transition: transform .15s, box-shadow .15s, opacity .15s; text-align: center; line-height: 1.15; }
+  .bucket.wide { grid-column: span 2; flex-direction: row; }
+  .bucket.on { transform: translate(-3px,-3px) scale(1.03); box-shadow: 7px 7px 0 var(--ink); }
+  .bucket.dim { opacity: .45; }
+  .done { text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .mcard { height: 196px; border: 2px solid var(--ink); border-radius: 18px; background: var(--card); box-shadow: 3px 3px 0 rgba(27,27,27,.25); padding: 8px 12px 10px; display: flex; flex-direction: column; text-align: left; cursor: pointer; overflow: hidden; }
+  .mthumb { position: relative; height: 128px; overflow: hidden; }
+  .mthumb .tree { position: absolute; left: 50%; top: 0; margin-left: -170px; transform: scale(.42); transform-origin: 50% 0; }
+  .mthumb .leaf { box-shadow: none; transition: none; }
+  .empty { color: var(--sub); font-size: 15px; line-height: 1.5; margin-top: 20px; }
+  /* bucket view */
+  .chip { width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--ink); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .pie { display: flex; gap: 16px; align-items: center; margin-top: 18px; }
+  .legend { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .lg { display: grid; grid-template-columns: 12px minmax(0,1fr) auto; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; }
+  .lg i { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--ink); }
+  .lg .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lg .p { color: var(--sub); font-variant-numeric: tabular-nums; }
+  .list { margin-top: 8px; display: flex; flex-direction: column; }
+  .tx { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center; min-height: 56px; border: none; border-bottom: 1.5px solid var(--track); background: none; padding: 6px 0; text-align: left; cursor: pointer; width: 100%; }
+  .tx .n { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx .d { font-size: 12px; color: var(--sub); font-weight: 500; margin-top: 2px; }
+  .tx .a { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  /* edit buckets */
+  .brow { display: grid; grid-template-columns: 44px minmax(0,1fr) 16px; gap: 12px; align-items: center; min-height: 60px; border: 2px solid var(--ink); border-radius: 16px; background: var(--card); padding: 8px 12px; margin-bottom: 10px; cursor: pointer; text-align: left; width: 100%; box-shadow: 3px 3px 0 rgba(27,27,27,.25); font-size: 16px; font-weight: 700; }
+  /* bottom sheet */
+  .scrim { position: fixed; inset: 0; background: rgba(27,27,27,.45); display: none; z-index: 50; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 430px; margin: 0 auto; background: var(--bg); border: 2px solid var(--ink); border-bottom: none; border-radius: 22px 22px 0 0; padding: 18px 18px calc(env(safe-area-inset-bottom) + 18px); z-index: 51; display: none; max-height: 88dvh; overflow-y: auto; }
+  .sheet.on, .scrim.on { display: block; }
+  .sheet h3 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.4px; }
+  .opt { width: 100%; min-height: 52px; border: 2px solid var(--ink); border-radius: 14px; background: var(--card); font-size: 16px; font-weight: 700; text-align: left; padding: 0 14px; margin-top: 10px; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+  .opt.danger { color: #B3261E; }
+  .opt:disabled { opacity: .45; cursor: default; }
+  .field { width: 100%; height: 50px; border: 2px solid var(--ink); border-radius: 12px; background: var(--card); padding: 0 14px; font-size: 17px; font-weight: 600; margin-top: 8px; }
+  .lbl { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; color: var(--sub); margin-top: 18px; }
+  .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 8px; }
+  .sw { aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--ink); cursor: pointer; padding: 0; position: relative; }
+  .sw.sel { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink); }
+  .sw:disabled { opacity: .3; cursor: default; }
+  .sw:disabled::after { content: ''; position: absolute; left: 50%; top: 8%; bottom: 8%; width: 2px; margin-left: -1px; background: var(--ink); transform: rotate(45deg); }
+  .icons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 8px; }
+  .ic { aspect-ratio: 1; border-radius: 12px; border: 2px solid var(--track); background: var(--card); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .ic.sel { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+  .bchips { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-top: 12px; }
+  .bchip { min-height: 52px; border-radius: 14px; border: 2px solid var(--ink); font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; padding: 0 8px; }
+  .err { position: fixed; left: 12px; right: 12px; bottom: 20px; background: var(--ink); color: var(--bg); padding: 12px 14px; border-radius: 12px; font-size: 14px; display: none; z-index: 60; }
+  /* status strip: sits in its own reserved space, so nothing moves when it appears */
+  .strip { position: absolute; z-index: 40; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 6px); max-width: 430px; margin: 0 auto; padding: 0 18px; display: none; }
+  .strip.on { display: block; }
+  .strip button { width: 100%; min-height: 34px; border: 2px solid var(--ink); border-radius: 12px; background: var(--card); font-size: 13px; font-weight: 700; padding: 0 12px; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .strip.warn button { background: #E8A317; }
+  .strip.quiet button { border-color: var(--track); background: var(--track); color: var(--sub); }
+  /* first run */
+  .steps { margin: 20px 0 0; padding: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 14px; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 32px minmax(0,1fr); gap: 12px; font-size: 16px; line-height: 1.4; }
+  .steps li::before { content: counter(s); width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--ink); background: var(--card); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; }
+  .lede { font-size: 16px; line-height: 1.45; color: var(--sub); margin-top: 10px; }
+  .formerr { min-height: 22px; margin-top: 10px; font-size: 14px; font-weight: 600; line-height: 1.4; color: #B3261E; }
+  .field:focus-visible, button:focus-visible { outline: 3px solid #3B5BA9; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .leaf, .bar .f, .bucket, .ghost { transition: none; } }
+</style>
+</head>
+<body>
+<div class="strip" id="strip" role="status"><button id="strip-btn" onclick="stripTap()"></button></div>
+<div class="app">
+
+  <!-- FIRST RUN, IN SAFARI -->
+  <section class="screen" id="s-install">
+    <h1>Money Tree</h1>
+    <div class="lede">Put it on your Home Screen first. Then open it from there to connect your tree.</div>
+    <ol class="steps">
+      <li><span>Tap the <b>three dots</b> beside the address bar, then <b>Share</b>. On older iPhones, tap the Share button at the bottom.</span></li>
+      <li><span>Scroll down and tap <b>Add to Home Screen</b>.</span></li>
+      <li><span>Keep <b>Open as Web App</b> switched on and tap <b>Add</b>.</span></li>
+      <li><span>Open <b>Money Tree</b> from your Home Screen.</span></li>
+    </ol>
+    <div style="flex:1;min-height:24px"></div>
+    <button class="big" onclick="startDemo()">Try it with made-up payments</button>
+    <button class="ghostbtn" style="align-self:center;margin-top:12px" onclick="go('setup')">Use it in this browser instead</button>
+  </section>
+
+  <!-- FIRST RUN: PASTE THE LINK -->
+  <section class="screen" id="s-setup">
+    <h1>Connect your tree</h1>
+    <div class="lede">Paste your private Money Tree link. It is the <b>App</b> link in the Links tab of your sheet. You only do this once.</div>
+    <label class="lbl" style="display:block" for="su-link">YOUR LINK</label>
+    <input class="field" id="su-link" type="url" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/&#8230;" onkeydown="if(event.key==='Enter')connect()">
+    <div class="formerr" id="su-err" role="alert"></div>
+    <button class="big" id="su-go" style="margin-top:8px" onclick="connect()">Connect</button>
+    <div style="font-size:13px;line-height:1.45;color:var(--sub);margin-top:16px">Your link and your last tree are kept only on this phone. The app talks only to your own Google Sheet.</div>
+    <div style="flex:1;min-height:24px"></div>
+    <button class="ghostbtn" id="su-alt" style="align-self:center" onclick="setupAlt()"></button>
+  </section>
+
+  <!-- TREE -->
+  <section class="screen" id="s-tree">
+    <div class="row" style="align-items:flex-start">
+      <div><div class="eyebrow" id="t-eyebrow">&nbsp;</div><h1 id="t-title" style="margin-top:4px;font-size:30px">Your tree</h1></div>
+      <button class="pill" onclick="go('past')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Past trees</button>
+    </div>
+    <div class="tree" id="t-tree" style="margin-top:10px"></div>
+    <div class="row" style="align-items:flex-end;margin-top:14px">
+      <div><div class="eyebrow" style="font-size:11px">HEALTH</div><div class="stat-num" id="t-health">–</div></div>
+      <div style="text-align:right"><div class="eyebrow" style="font-size:11px">TONIGHT</div><div style="font-size:22px;font-weight:800" id="t-tonight">–</div></div>
+    </div>
+    <div class="row eyebrow" style="font-size:11px;margin-top:18px"><span id="t-msofar">THIS MONTH</span><span id="t-total"></span></div>
+    <div class="bars" id="t-bars"></div>
+    <div class="row"><button class="ghostbtn" onclick="go('buckets')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>Edit buckets</button><button class="ghostbtn" onclick="settingsSheet()">Settings</button></div>
+    <div style="flex:1;min-height:12px"></div>
+    <button class="big" id="t-start" onclick="go('sort')">Start tonight's sort</button>
+  </section>
+
+  <!-- SORT -->
+  <section class="screen" id="s-sort">
+    <div class="row">
+      <button class="back" onclick="go('tree')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Tree</button>
+      <div class="eyebrow" id="s-count"></div>
+    </div>
+    <h2 style="margin-top:6px">Tonight</h2>
+    <div class="segs" id="s-segs"></div>
+    <div class="stage" id="s-stage">
+      <div class="ghost" id="s-ghost"></div>
+      <div class="card" id="s-card">
+        <div class="meta"><span id="c-meta"></span><span></span></div>
+        <div class="amt" id="c-amt"></div>
+        <div><div class="who" id="c-who"></div><div style="font-size:11px;color:var(--sub)" id="c-src"></div></div>
+      </div>
+      <div class="done" id="s-done" style="display:none">
+        <div style="font-size:30px;font-weight:800;letter-spacing:-.6px">All sorted.</div>
+        <div style="font-size:15px;color:var(--sub);line-height:1.45;width:280px" id="s-donetext"></div>
+        <button onclick="go('tree')" style="margin-top:8px;min-height:48px;padding:0 22px;border-radius:14px;border:2px solid var(--ink);background:#C2185B;color:var(--bg);font-size:15px;font-weight:700;box-shadow:4px 4px 0 var(--ink);cursor:pointer">See your tree</button>
+      </div>
+    </div>
+    <div class="hint" id="s-hint">Drag the card onto a bucket, or tap one.</div>
+    <div class="buckets" id="sort-grid"></div>
+    <div style="flex:1;min-height:12px"></div>
+    <button onclick="undo()" id="s-undo" class="ghostbtn" style="align-self:center">Undo last</button>
+  </section>
+
+  <!-- ONE BUCKET -->
+  <section class="screen" id="s-bucket">
+    <div class="row">
+      <button class="back" onclick="bucketBack()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="b-back">Tree</span></button>
+      <div class="eyebrow" id="b-month"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:6px">
+      <div class="chip" id="b-chip"></div>
+      <h1 id="b-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></h1>
+    </div>
+    <div class="row" style="align-items:flex-end;margin-top:14px">
+      <div class="stat-num" style="font-size:44px" id="b-total"></div>
+      <div class="eyebrow" id="b-count" style="padding-bottom:6px"></div>
+    </div>
+    <div class="pie" id="b-pie"></div>
+    <div class="eyebrow" style="margin-top:24px" id="b-listhead">PAYMENTS</div>
+    <div class="list" id="b-list"></div>
+  </section>
+
+  <!-- EDIT BUCKETS -->
+  <section class="screen" id="s-buckets">
+    <div class="row"><button class="back" onclick="go('tree')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Tree</button><div class="eyebrow" id="e-count"></div></div>
+    <h2 style="margin-top:6px">Buckets</h2>
+    <div style="font-size:14px;color:var(--sub);line-height:1.4;margin:8px 0 16px">Tap a bucket to rename it, or change its colour or icon.</div>
+    <div id="e-list"></div>
+    <button class="big" id="e-add" onclick="editBucket(null)" style="margin-top:6px;background:var(--card);color:var(--ink)">Add a bucket</button>
+  </section>
+
+  <!-- PAST -->
+  <section class="screen" id="s-past">
+    <div class="row"><button class="back" onclick="go('tree')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="p-backlabel">This month</span></button></div>
+    <h2 style="margin-top:6px">Past trees</h2>
+    <div style="font-size:14px;color:var(--sub);line-height:1.4;margin:8px 0 14px">A new tree grows every month. Beige leaves are nights you skipped.</div>
+    <div class="grid2" id="p-grid"></div>
+  </section>
+
+  <!-- ONE MONTH -->
+  <section class="screen" id="s-month">
+    <div class="row"><button class="back" onclick="go('past')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Past trees</button><div class="eyebrow" id="m-nights"></div></div>
+    <h1 style="margin-top:6px" id="m-title"></h1>
+    <div class="tree" id="m-tree" style="margin-top:10px"></div>
+    <div class="row" style="align-items:flex-end;margin-top:14px">
+      <div><div class="eyebrow" style="font-size:11px">SPENT</div><div class="stat-num" style="font-size:44px" id="m-total"></div></div>
+      <div style="text-align:right"><div class="eyebrow" style="font-size:11px">BIGGEST</div><div style="font-size:22px;font-weight:800" id="m-top"></div></div>
+    </div>
+    <div class="bars" id="m-bars" style="margin-top:22px"></div>
+  </section>
+</div>
+<div class="scrim" id="scrim" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="err" id="err"></div>
+
+<script>
+var LV = [[232,76,-124],[262,100,-90],[23,137,-196],[76,71,-108],[259,83,-91],[97,114,-133],[56,85,-108],[145,65,-38],[184,50,-112],[52,97,-171],[181,93,-126],[275,120,-15],[290,181,49],[302,110,-44],[53,90,-187],[239,124,-26],[289,97,-67],[295,135,-15],[20,116,-168],[278,139,1],[306,108,-59],[38,154,-210],[50,147,-188],[84,125,-121],[93,67,-71],[52,103,-163],[256,90,-119],[293,111,-60],[224,112,-67],[183,53,-60],[316,147,-13],[246,84,-50],[67,81,-106],[178,50,-88],[31,153,-219],[25,141,-155],[177,46,-106],[132,68,-136],[239,81,-78],[227,75,-74],[208,49,-105],[22,146,-242],[148,90,-184],[295,134,-59],[221,57,-79],[287,126,-1],[47,85,-154],[305,120,-73],[127,66,-183],[305,156,7],[260,95,-72],[180,53,-97],[170,80,-163],[245,71,-56],[188,49,-134],[228,67,-145],[285,136,-90],[170,57,-116],[260,83,-33],[163,76,-138],[196,63,-69],[159,61,-126],[307,135,0],[61,94,-169],[70,144,-171],[61,85,-130],[229,76,-4],[217,68,-66],[201,54,-58],[217,77,-20],[254,139,-38],[51,89,-141],[28,130,-190],[165,56,-119],[123,55,-123],[171,66,-123],[89,94,-112],[255,69,-76],[179,79,-117],[253,75,-48],[110,57,-88],[117,105,-88],[120,66,-127],[293,180,-17],[293,124,-27],[35,105,-206],[154,71,-180],[231,88,-98],[128,70,-81],[137,73,-170],[218,76,-111],[306,142,-63],[286,206,44],[308,152,33],[68,105,-155],[119,79,-112],[237,69,-99],[39,163,-256],[279,169,15],[278,203,90],[236,67,-45],[201,62,-118],[109,69,-96],[35,146,-173],[213,72,-45],[310,159,-34],[203,83,-48],[171,51,-143],[102,84,-154],[56,92,-144],[27,154,-178],[219,62,-60],[23,128,-154],[211,66,-126],[60,97,-121],[65,152,-216],[305,151,-18],[307,186,1],[68,93,-126],[159,53,-148],[306,179,28],[233,64,-126],[271,116,-83],[312,165,-43],[185,54,-70],[53,108,-187],[278,155,-23],[82,78,-69],[255,111,-117],[45,93,-133],[135,72,-55],[266,89,-67],[86,61,-117],[55,120,-254],[196,53,-88],[274,91,-58],[23,125,-177],[89,78,-92],[252,130,-84],[131,60,-78],[174,60,-127],[80,82,-129],[308,173,2],[76,64,-153],[295,173,15],[129,74,-164],[298,190,46],[66,83,-103],[58,88,-154],[30,168,-253],[188,61,-97],[225,63,-100],[218,64,-90],[257,77,-30],[57,81,-148],[48,156,-234],[277,95,-32],[126,85,-66],[77,105,-109],[281,96,-62],[117,58,-148],[29,159,-207],[23,146,-182],[150,63,-171],[76,72,-115],[250,81,-68],[172,101,-113],[263,115,-47],[305,117,-14],[168,48,-85],[289,144,-44],[254,85,-135],[273,178,47],[297,144,15],[242,67,-119],[294,154,-2],[249,73,-73],[104,58,-117],[279,102,-102],[279,112,22],[263,79,-57],[139,61,-70],[52,94,-199],[304,123,15],[286,200,48],[161,51,-118],[182,73,-131],[223,66,-33],[160,60,-150],[259,163,10],[262,89,-89],[284,99,-23],[238,115,-72],[178,48,-116],[156,57,-165],[142,59,-107],[262,117,-71],[295,192,35],[214,57,-59],[280,119,-36],[272,104,-51],[286,121,5],[58,81,-152],[208,67,-72],[50,135,-156],[64,99,-155],[132,53,-95],[294,102,-36],[298,178,4],[103,70,-118],[63,106,-185],[36,125,-145],[286,185,29],[251,102,-88],[292,195,57],[279,99,-14],[95,60,-129],[78,89,-86],[145,71,-125],[284,109,-56]];
+var SVG = '<svg width="340" height="300" viewBox="0 0 340 300" fill="none" stroke="#1B1B1B" stroke-linecap="round" aria-hidden="true"><rect x="118" y="286" width="104" height="10" rx="5" fill="#1B1B1B" stroke="none"/><line x1="170" y1="290" x2="170" y2="216" stroke-width="12.6"/><line x1="170" y1="216" x2="198" y2="171" stroke-width="8.3"/><line x1="198" y1="171" x2="239" y2="163" stroke-width="5.5"/><line x1="239" y1="163" x2="268" y2="168" stroke-width="3.6"/><line x1="268" y1="168" x2="282" y2="183" stroke-width="2.4"/><line x1="282" y1="183" x2="287" y2="196" stroke-width="1.6"/><line x1="287" y1="196" x2="287" y2="208" stroke-width="1.6"/><line x1="287" y1="196" x2="295" y2="205" stroke-width="1.6"/><line x1="282" y1="183" x2="295" y2="190" stroke-width="1.6"/><line x1="295" y1="190" x2="301" y2="200" stroke-width="1.6"/><line x1="295" y1="190" x2="304" y2="196" stroke-width="1.6"/><line x1="295" y1="190" x2="305" y2="191" stroke-width="1.6"/><line x1="268" y1="168" x2="288" y2="173" stroke-width="2.4"/><line x1="288" y1="173" x2="299" y2="186" stroke-width="1.6"/><line x1="299" y1="186" x2="301" y2="197" stroke-width="1.6"/><line x1="299" y1="186" x2="307" y2="194" stroke-width="1.6"/><line x1="299" y1="186" x2="310" y2="190" stroke-width="1.6"/><line x1="288" y1="173" x2="304" y2="177" stroke-width="1.6"/><line x1="304" y1="177" x2="315" y2="183" stroke-width="1.6"/><line x1="304" y1="177" x2="317" y2="178" stroke-width="1.6"/><line x1="288" y1="173" x2="303" y2="169" stroke-width="1.6"/><line x1="303" y1="169" x2="314" y2="171" stroke-width="1.6"/><line x1="303" y1="169" x2="314" y2="165" stroke-width="1.6"/><line x1="303" y1="169" x2="311" y2="161" stroke-width="1.6"/><line x1="268" y1="168" x2="287" y2="159" stroke-width="2.4"/><line x1="287" y1="159" x2="303" y2="159" stroke-width="1.6"/><line x1="303" y1="159" x2="314" y2="160" stroke-width="1.6"/><line x1="303" y1="159" x2="314" y2="155" stroke-width="1.6"/><line x1="287" y1="159" x2="298" y2="149" stroke-width="1.6"/><line x1="298" y1="149" x2="308" y2="143" stroke-width="1.6"/><line x1="298" y1="149" x2="304" y2="138" stroke-width="1.6"/><line x1="239" y1="163" x2="263" y2="144" stroke-width="3.6"/><line x1="263" y1="144" x2="287" y2="144" stroke-width="2.4"/><line x1="287" y1="144" x2="306" y2="149" stroke-width="1.6"/><line x1="306" y1="149" x2="317" y2="157" stroke-width="1.6"/><line x1="306" y1="149" x2="319" y2="148" stroke-width="1.6"/><line x1="287" y1="144" x2="304" y2="139" stroke-width="1.6"/><line x1="304" y1="139" x2="316" y2="139" stroke-width="1.6"/><line x1="304" y1="139" x2="315" y2="133" stroke-width="1.6"/><line x1="263" y1="144" x2="283" y2="129" stroke-width="2.4"/><line x1="283" y1="129" x2="300" y2="124" stroke-width="1.6"/><line x1="300" y1="124" x2="313" y2="128" stroke-width="1.6"/><line x1="300" y1="124" x2="314" y2="121" stroke-width="1.6"/><line x1="300" y1="124" x2="311" y2="114" stroke-width="1.6"/><line x1="283" y1="129" x2="293" y2="114" stroke-width="1.6"/><line x1="293" y1="114" x2="303" y2="106" stroke-width="1.6"/><line x1="293" y1="114" x2="298" y2="102" stroke-width="1.6"/><line x1="263" y1="144" x2="271" y2="121" stroke-width="2.4"/><line x1="271" y1="121" x2="281" y2="108" stroke-width="1.6"/><line x1="281" y1="108" x2="293" y2="103" stroke-width="1.6"/><line x1="281" y1="108" x2="288" y2="97" stroke-width="1.6"/><line x1="281" y1="108" x2="284" y2="96" stroke-width="1.6"/><line x1="271" y1="121" x2="271" y2="105" stroke-width="1.6"/><line x1="271" y1="105" x2="275" y2="93" stroke-width="1.6"/><line x1="271" y1="105" x2="271" y2="93" stroke-width="1.6"/><line x1="271" y1="105" x2="265" y2="95" stroke-width="1.6"/><line x1="198" y1="171" x2="222" y2="141" stroke-width="5.5"/><line x1="222" y1="141" x2="248" y2="129" stroke-width="3.6"/><line x1="248" y1="129" x2="269" y2="128" stroke-width="2.4"/><line x1="269" y1="128" x2="284" y2="131" stroke-width="1.6"/><line x1="284" y1="131" x2="296" y2="135" stroke-width="1.6"/><line x1="284" y1="131" x2="296" y2="131" stroke-width="1.6"/><line x1="269" y1="128" x2="284" y2="124" stroke-width="1.6"/><line x1="284" y1="124" x2="295" y2="125" stroke-width="1.6"/><line x1="284" y1="124" x2="293" y2="117" stroke-width="1.6"/><line x1="248" y1="129" x2="264" y2="115" stroke-width="2.4"/><line x1="264" y1="115" x2="278" y2="112" stroke-width="1.6"/><line x1="278" y1="112" x2="288" y2="116" stroke-width="1.6"/><line x1="278" y1="112" x2="289" y2="109" stroke-width="1.6"/><line x1="278" y1="112" x2="288" y2="106" stroke-width="1.6"/><line x1="264" y1="115" x2="276" y2="106" stroke-width="1.6"/><line x1="276" y1="106" x2="288" y2="103" stroke-width="1.6"/><line x1="276" y1="106" x2="286" y2="100" stroke-width="1.6"/><line x1="276" y1="106" x2="283" y2="96" stroke-width="1.6"/><line x1="264" y1="115" x2="269" y2="100" stroke-width="1.6"/><line x1="269" y1="100" x2="275" y2="89" stroke-width="1.6"/><line x1="269" y1="100" x2="268" y2="87" stroke-width="1.6"/><line x1="222" y1="141" x2="233" y2="116" stroke-width="3.6"/><line x1="233" y1="116" x2="245" y2="100" stroke-width="2.4"/><line x1="245" y1="100" x2="259" y2="94" stroke-width="1.6"/><line x1="259" y1="94" x2="271" y2="92" stroke-width="1.6"/><line x1="259" y1="94" x2="269" y2="88" stroke-width="1.6"/><line x1="245" y1="100" x2="255" y2="88" stroke-width="1.6"/><line x1="255" y1="88" x2="266" y2="82" stroke-width="1.6"/><line x1="255" y1="88" x2="262" y2="80" stroke-width="1.6"/><line x1="255" y1="88" x2="258" y2="77" stroke-width="1.6"/><line x1="245" y1="100" x2="248" y2="85" stroke-width="1.6"/><line x1="248" y1="85" x2="254" y2="76" stroke-width="1.6"/><line x1="248" y1="85" x2="250" y2="74" stroke-width="1.6"/><line x1="248" y1="85" x2="246" y2="74" stroke-width="1.6"/><line x1="233" y1="116" x2="232" y2="95" stroke-width="2.4"/><line x1="232" y1="95" x2="236" y2="80" stroke-width="1.6"/><line x1="236" y1="80" x2="245" y2="71" stroke-width="1.6"/><line x1="236" y1="80" x2="238" y2="68" stroke-width="1.6"/><line x1="236" y1="80" x2="234" y2="68" stroke-width="1.6"/><line x1="232" y1="95" x2="227" y2="80" stroke-width="1.6"/><line x1="227" y1="80" x2="227" y2="68" stroke-width="1.6"/><line x1="227" y1="80" x2="220" y2="71" stroke-width="1.6"/><line x1="198" y1="171" x2="193" y2="132" stroke-width="5.5"/><line x1="193" y1="132" x2="198" y2="102" stroke-width="3.6"/><line x1="198" y1="102" x2="212" y2="87" stroke-width="2.4"/><line x1="212" y1="87" x2="226" y2="82" stroke-width="1.6"/><line x1="226" y1="82" x2="238" y2="81" stroke-width="1.6"/><line x1="226" y1="82" x2="235" y2="75" stroke-width="1.6"/><line x1="212" y1="87" x2="222" y2="76" stroke-width="1.6"/><line x1="222" y1="76" x2="232" y2="70" stroke-width="1.6"/><line x1="222" y1="76" x2="228" y2="66" stroke-width="1.6"/><line x1="212" y1="87" x2="217" y2="72" stroke-width="1.6"/><line x1="217" y1="72" x2="223" y2="61" stroke-width="1.6"/><line x1="217" y1="72" x2="217" y2="59" stroke-width="1.6"/><line x1="198" y1="102" x2="199" y2="81" stroke-width="2.4"/><line x1="199" y1="81" x2="205" y2="68" stroke-width="1.6"/><line x1="205" y1="68" x2="210" y2="58" stroke-width="1.6"/><line x1="205" y1="68" x2="205" y2="57" stroke-width="1.6"/><line x1="199" y1="81" x2="197" y2="66" stroke-width="1.6"/><line x1="197" y1="66" x2="199" y2="54" stroke-width="1.6"/><line x1="197" y1="66" x2="193" y2="54" stroke-width="1.6"/><line x1="198" y1="102" x2="188" y2="84" stroke-width="2.4"/><line x1="188" y1="84" x2="190" y2="69" stroke-width="1.6"/><line x1="190" y1="69" x2="194" y2="58" stroke-width="1.6"/><line x1="190" y1="69" x2="189" y2="57" stroke-width="1.6"/><line x1="188" y1="84" x2="180" y2="71" stroke-width="1.6"/><line x1="180" y1="71" x2="177" y2="59" stroke-width="1.6"/><line x1="180" y1="71" x2="174" y2="61" stroke-width="1.6"/><line x1="180" y1="71" x2="169" y2="65" stroke-width="1.6"/><line x1="188" y1="84" x2="175" y2="76" stroke-width="1.6"/><line x1="175" y1="76" x2="168" y2="66" stroke-width="1.6"/><line x1="175" y1="76" x2="166" y2="69" stroke-width="1.6"/><line x1="175" y1="76" x2="163" y2="76" stroke-width="1.6"/><line x1="193" y1="132" x2="181" y2="105" stroke-width="3.6"/><line x1="181" y1="105" x2="180" y2="83" stroke-width="2.4"/><line x1="180" y1="83" x2="186" y2="68" stroke-width="1.6"/><line x1="186" y1="68" x2="192" y2="57" stroke-width="1.6"/><line x1="186" y1="68" x2="187" y2="55" stroke-width="1.6"/><line x1="180" y1="83" x2="176" y2="67" stroke-width="1.6"/><line x1="176" y1="67" x2="177" y2="53" stroke-width="1.6"/><line x1="176" y1="67" x2="170" y2="55" stroke-width="1.6"/><line x1="181" y1="105" x2="165" y2="90" stroke-width="2.4"/><line x1="165" y1="90" x2="154" y2="76" stroke-width="1.6"/><line x1="154" y1="76" x2="151" y2="63" stroke-width="1.6"/><line x1="154" y1="76" x2="144" y2="66" stroke-width="1.6"/><line x1="165" y1="90" x2="150" y2="82" stroke-width="1.6"/><line x1="150" y1="82" x2="141" y2="73" stroke-width="1.6"/><line x1="150" y1="82" x2="138" y2="78" stroke-width="1.6"/><line x1="170" y1="216" x2="139" y2="174" stroke-width="8.3"/><line x1="139" y1="174" x2="125" y2="139" stroke-width="5.5"/><line x1="125" y1="139" x2="126" y2="109" stroke-width="3.6"/><line x1="126" y1="109" x2="135" y2="90" stroke-width="2.4"/><line x1="135" y1="90" x2="144" y2="77" stroke-width="1.6"/><line x1="144" y1="77" x2="154" y2="69" stroke-width="1.6"/><line x1="144" y1="77" x2="148" y2="65" stroke-width="1.6"/><line x1="135" y1="90" x2="137" y2="75" stroke-width="1.6"/><line x1="137" y1="75" x2="145" y2="66" stroke-width="1.6"/><line x1="137" y1="75" x2="140" y2="64" stroke-width="1.6"/><line x1="137" y1="75" x2="135" y2="64" stroke-width="1.6"/><line x1="126" y1="109" x2="120" y2="89" stroke-width="2.4"/><line x1="120" y1="89" x2="118" y2="73" stroke-width="1.6"/><line x1="118" y1="73" x2="119" y2="61" stroke-width="1.6"/><line x1="118" y1="73" x2="113" y2="62" stroke-width="1.6"/><line x1="120" y1="89" x2="112" y2="74" stroke-width="1.6"/><line x1="112" y1="74" x2="108" y2="63" stroke-width="1.6"/><line x1="112" y1="74" x2="104" y2="64" stroke-width="1.6"/><line x1="125" y1="139" x2="106" y2="118" stroke-width="3.6"/><line x1="106" y1="118" x2="98" y2="99" stroke-width="2.4"/><line x1="98" y1="99" x2="98" y2="82" stroke-width="1.6"/><line x1="98" y1="82" x2="102" y2="71" stroke-width="1.6"/><line x1="98" y1="82" x2="94" y2="69" stroke-width="1.6"/><line x1="98" y1="99" x2="89" y2="87" stroke-width="1.6"/><line x1="89" y1="87" x2="85" y2="75" stroke-width="1.6"/><line x1="89" y1="87" x2="80" y2="80" stroke-width="1.6"/><line x1="106" y1="118" x2="87" y2="110" stroke-width="2.4"/><line x1="87" y1="110" x2="79" y2="97" stroke-width="1.6"/><line x1="79" y1="97" x2="76" y2="86" stroke-width="1.6"/><line x1="79" y1="97" x2="70" y2="90" stroke-width="1.6"/><line x1="87" y1="110" x2="73" y2="103" stroke-width="1.6"/><line x1="73" y1="103" x2="65" y2="97" stroke-width="1.6"/><line x1="73" y1="103" x2="61" y2="101" stroke-width="1.6"/><line x1="87" y1="110" x2="72" y2="111" stroke-width="1.6"/><line x1="72" y1="111" x2="61" y2="107" stroke-width="1.6"/><line x1="72" y1="111" x2="62" y2="112" stroke-width="1.6"/><line x1="72" y1="111" x2="63" y2="116" stroke-width="1.6"/><line x1="139" y1="174" x2="107" y2="153" stroke-width="5.5"/><line x1="107" y1="153" x2="93" y2="130" stroke-width="3.6"/><line x1="93" y1="130" x2="86" y2="110" stroke-width="2.4"/><line x1="86" y1="110" x2="87" y2="93" stroke-width="1.6"/><line x1="87" y1="93" x2="91" y2="83" stroke-width="1.6"/><line x1="87" y1="93" x2="85" y2="81" stroke-width="1.6"/><line x1="86" y1="110" x2="77" y2="98" stroke-width="1.6"/><line x1="77" y1="98" x2="75" y2="87" stroke-width="1.6"/><line x1="77" y1="98" x2="70" y2="89" stroke-width="1.6"/><line x1="77" y1="98" x2="67" y2="93" stroke-width="1.6"/><line x1="93" y1="130" x2="77" y2="115" stroke-width="2.4"/><line x1="77" y1="115" x2="69" y2="101" stroke-width="1.6"/><line x1="69" y1="101" x2="65" y2="90" stroke-width="1.6"/><line x1="69" y1="101" x2="60" y2="94" stroke-width="1.6"/><line x1="77" y1="115" x2="63" y2="107" stroke-width="1.6"/><line x1="63" y1="107" x2="54" y2="97" stroke-width="1.6"/><line x1="63" y1="107" x2="50" y2="102" stroke-width="1.6"/><line x1="107" y1="153" x2="79" y2="149" stroke-width="3.6"/><line x1="79" y1="149" x2="59" y2="140" stroke-width="2.4"/><line x1="59" y1="140" x2="45" y2="130" stroke-width="1.6"/><line x1="45" y1="130" x2="38" y2="118" stroke-width="1.6"/><line x1="45" y1="130" x2="34" y2="123" stroke-width="1.6"/><line x1="45" y1="130" x2="32" y2="129" stroke-width="1.6"/><line x1="59" y1="140" x2="43" y2="138" stroke-width="1.6"/><line x1="43" y1="138" x2="32" y2="133" stroke-width="1.6"/><line x1="43" y1="138" x2="32" y2="142" stroke-width="1.6"/><line x1="79" y1="149" x2="59" y2="152" stroke-width="2.4"/><line x1="59" y1="152" x2="44" y2="150" stroke-width="1.6"/><line x1="44" y1="150" x2="34" y2="145" stroke-width="1.6"/><line x1="44" y1="150" x2="32" y2="151" stroke-width="1.6"/><line x1="59" y1="152" x2="47" y2="159" stroke-width="1.6"/><line x1="47" y1="159" x2="36" y2="158" stroke-width="1.6"/><line x1="47" y1="159" x2="38" y2="163" stroke-width="1.6"/><line x1="47" y1="159" x2="41" y2="168" stroke-width="1.6"/></svg>';
+var PALETTE = ['#E8A317', '#E8604C', '#C2185B', '#F08DB4', '#6A3D9A', '#3B5BA9', '#6EC6E8', '#0F7C7A', '#7FD1AE', '#2E7D32', '#B4532A', '#1B1B1B'];
+var ICONS = {
+  food: 'M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1-3 4-3 7 0 2 1 3 3 3',
+  car: 'M5 17v-5l2-5h10l2 5v5zM5 12h14M7.5 17v2M16.5 17v2',
+  home: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-5h4v5',
+  bolt: 'M13 2L4 14h7l-1 8 9-12h-7z',
+  dots: 'M5 12h.01M12 12h.01M19 12h.01',
+  cup: 'M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v2M12 3v2',
+  bag: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2',
+  heart: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',
+  gift: 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C10 3 6.5 4 7.5 7M12 7c2-4 5.5-3 4.5 0',
+  gym: 'M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12',
+  health: 'M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z',
+  book: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5V5.5M20 18v3H6.5',
+  ticket: 'M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 7v10',
+  phone: 'M7 3h10v18H7zM11 18h2',
+  shirt: 'M8 4L3 7l2 4 3-1v10h8V10l3 1 2-4-5-3c-1 2-7 2-8 0z',
+  drink: 'M6 4h12l-2 16H8zM6.5 9h11',
+  fuel: 'M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M3 21h13M5 10h9M14 8h2l3 3v6a1.5 1.5 0 0 1-3 0v-3h-2',
+  game: 'M7 9v4M5 11h4M15.5 10h.01M18 12h.01M6 6h12a4 4 0 0 1 4 4v3a4 4 0 0 1-7 2.6H9A4 4 0 0 1 2 13v-3a4 4 0 0 1 4-4z',
+  money: 'M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM6 12h.01M18 12h.01',
+  star: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z',
+  train: 'M6 3h12v12H6zM6 9h12M9 19l-2 2M15 19l2 2M9 13h.01M15 13h.01M7 15l-1 4h12l-1-4',
+  plane: 'M10.5 4.5a1.5 1.5 0 0 1 3 0V9l7 4v2l-7-2v4l2 1.5V20l-3.5-1-3.5 1v-1.5l2-1.5v-4l-7 2v-2l7-4z',
+  paw: 'M12 21c-3 0-6-2-6-4.5S9 12 12 12s6 2 6 4.5-3 4.5-6 4.5zM6 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9.5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM14.5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  baby: 'M12 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 21v-4a6 6 0 0 1 12 0v4M9 14l-3-2M15 14l3-2'
+};
+var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+var S = null, BY = {}, screen = 'tree', sortedTonight = [], lastSort = null, toast = '', openBucketId = null, gridSig = '';
+var openMonthKey = null, monthIdx = 0, MONTH_TX = {};
+
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function inr(v) { return '\u20B9' + Math.round(v).toLocaleString('en-IN'); }
+function $(id) { return document.getElementById(id); }
+function icon(name, size) { return '<svg width="' + (size || 24) + '" height="' + (size || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (ICONS[name] || ICONS.dots) + '"/></svg>'; }
+function ink(hex) { // dark or light text for a given fill
+  var n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) > 0.3 ? '#1B1B1B' : '#F3ECDD';
+}
+function mix(hex, t) { // blend a colour toward the cream background
+  var a = parseInt(hex.slice(1), 16), b = parseInt('F3ECDD', 16), o = [16, 8, 0].map(function (s) { var x = (a >> s) & 255, y = (b >> s) & 255; return Math.round(x + (y - x) * t); });
+  return '#' + o.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
+}
+function showErr(e) { var el = $('err'); el.textContent = (e && e.message) || String(e); el.style.display = 'block'; clearTimeout(showErr.t); showErr.t = setTimeout(function () { el.style.display = 'none'; }, 5000); }
+
+/* ---------- what is kept on this phone ----------
+   mt.link    the sheet's web address and key, typed in once
+   mt.state   the last tree the sheet sent
+   mt.months  payments of past months already looked at
+   mt.outbox  sorts the sheet has not confirmed yet
+   The test version keeps everything in memory, so it never touches these. */
+var DEMO = false, MEM = {};
+var store = {
+  get: function (k) { if (DEMO) return MEM[k] || null; try { return JSON.parse(localStorage.getItem('mt.' + k)); } catch (e) { return null; } },
+  set: function (k, v) { if (DEMO) { MEM[k] = v; return true; } try { localStorage.setItem('mt.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  wipe: function () { if (DEMO) { MEM = {}; return; } ['link', 'state', 'months', 'outbox'].forEach(function (k) { try { localStorage.removeItem('mt.' + k); } catch (e) {} }); }
+};
+var LINK = null;     // {url, k}
+var LAST = null;     // {at, state}: exactly what the sheet last said, before unsaved sorts are laid on top
+var outbox = [];     // [{id, cat, txs: [{id, amount, ts}], who, tried}]
+
+/* ---------- talking to the sheet ---------- */
+function fail(code, message) { var e = new Error(message); e.code = code; return e; }
+/** Sends one request. Fails with code 'offline' (no answer), 'key' (link no longer works) or 'error' (the sheet said no). */
+function send(link, fn, args) {
+  if (DEMO) return demoSend(fn, args);
+  var stop = new AbortController(), timer = setTimeout(function () { stop.abort(); }, 40000);
+  // A plain-text body keeps this a "simple" request, which is the only kind Apps Script accepts from another site.
+  return fetch(link.url, { method: 'POST', body: JSON.stringify({ k: link.k, fn: fn, args: args }), credentials: 'omit', signal: stop.signal })
+    .then(function (r) { return r.json(); })
+    .catch(function () { throw fail('offline', 'Could not reach your sheet.'); })
+    .then(function (r) { if (!r.ok) throw fail(r.code, r.error); return r.data; })
+    .finally(function () { clearTimeout(timer); });
+}
+function call(fn) {
+  return send(LINK, fn, Array.prototype.slice.call(arguments, 1)).then(function (d) { online(true); return d; }, function (e) {
+    if (e.code === 'offline') online(false);
+    if (e.code === 'key') { badKey = true; paintStrip(); }
+    throw e;
+  });
+}
+/** A change other than a sort. Unsaved sorts go first, so changes reach the sheet in the order they were made. */
+var writes = 0;
+function change(fn) {
+  var args = arguments;
+  return flush().then(function () {
+    if (outbox.length) throw fail('offline', 'Could not reach your sheet.');
+    writes++;
+    return call.apply(null, args);
+  }).then(function (d) { writes++; return d; }).catch(function (e) {
+    throw e.code === 'offline' ? fail('offline', 'No connection, so that change was not saved. Try again in a moment.') : e;
+  });
+}
+/** Takes a fresh tree from the sheet, keeps a copy, and lays any unsaved sorts on top. */
+function keep(st) { LAST = { at: Date.now(), state: st }; store.set('state', LAST); setState(st); }
+function setState(st) { S = JSON.parse(JSON.stringify(st)); BY = {}; S.buckets.forEach(function (b) { BY[b.id] = b; }); applyOutbox(); }
+
+/* ---------- the strip at the top: connection and saving ---------- */
+var connected = true, badKey = false, refused = null;
+function online(yes) { connected = yes; paintStrip(); }
+function plural(n, one) { return n + ' ' + one + (n === 1 ? '' : 's'); }
+function ago(ts) {
+  var d = new Date(ts), t = d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+  return d.toDateString() === new Date().toDateString() ? t : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ', ' + t;
+}
+function paintStrip() {
+  var text = '', kind = 'warn';
+  if (screen !== 'setup' && screen !== 'install') {
+    if (badKey) text = 'Your link stopped working. Tap to fix it.';
+    else if (refused) text = plural(refused.length, 'sort') + ' did not save. Tap to see.';
+    else if (!connected && outbox.length) text = plural(outbox.length, 'sort') + ' not saved yet. Tap to retry.';
+    else if (!connected) { text = 'No connection.' + (LAST ? ' Tree from ' + ago(LAST.at) + '.' : ' Tap to retry.'); kind = 'quiet'; }
+    else if (DEMO) { text = 'Test version. Made-up payments.'; kind = 'quiet'; }
+  }
+  $('strip').className = 'strip ' + kind + (text ? ' on' : '');
+  if ($('strip-btn').textContent !== text) $('strip-btn').textContent = text;
+}
+function stripTap() {
+  if (badKey) go('setup');
+  else if (refused) {
+    var list = refused; refused = null; paintStrip();
+    openSheet(sheetHead('Did not save', 'These went back in your pile if they still need sorting.') + list.map(function (r) {
+      return '<div style="margin-top:14px;font-size:15px;line-height:1.4"><b>' + esc(r.who) + '</b><br>' + esc(r.error) + '</div>';
+    }).join('') + '<button class="big" style="margin-top:20px" onclick="closeSheet()">OK</button>');
+  } else if (!connected) { $('strip-btn').textContent = 'Trying again\u2026'; if (outbox.length) flush().then(paintStrip); else reload(); }
+  else settingsSheet();
+}
+
+/* ---------- tree drawing ---------- */
+function leavesHTML(spend, visible, wiltFrac) {
+  var N = Math.min(LV.length, visible), vis = [];
+  for (var i = 0; i < N; i++) vis.push(i);
+  var B = S.buckets, sum = total(spend);
+  var W = Math.round(N * Math.min(wiltFrac, 1)), fill = {};
+  var live = sum > 0 ? vis.slice(W).sort(function (a, b) { return LV[a][0] - LV[b][0]; }) : [];
+  var order = B.slice().sort(function (a, b) { return (spend[b.id] || 0) - (spend[a.id] || 0); });
+  var k = 0;
+  order.forEach(function (b, bi) {
+    var cnt = bi === order.length - 1 ? live.length - k : Math.round(live.length * (spend[b.id] || 0) / sum);
+    for (var j = 0; j < cnt && k < live.length; j++, k++) fill[live[k]] = b.color;
+  });
+  var out = '';
+  for (var n = 0; n < N; n++) {
+    var p = LV[n], f = fill[n];
+    if (!f && n >= W) continue;
+    out += '<div class="leaf" style="left:' + p[0] + 'px;top:' + p[1] + 'px;background:' + (f || '#CFC6B4') + ';transform:rotate(' + (f ? p[2] : p[2] + 50) + 'deg)"></div>';
+  }
+  return SVG + out;
+}
+function barsHTML(spend, tappable, mk) {
+  var B = S.buckets, max = Math.max.apply(null, B.map(function (b) { return spend[b.id] || 0; })) || 1;
+  return B.slice().sort(function (a, b) { return (spend[b.id] || 0) - (spend[a.id] || 0); }).map(function (b) {
+    var inner = '<span class="n">' + esc(b.label) + '</span><div class="t"><div class="f" style="width:' + Math.round((spend[b.id] || 0) / max * 100) + '%;background:' + b.color + ';' + (spend[b.id] ? '' : 'border:none') + '"></div></div><span class="a">' + inr(spend[b.id] || 0) + '</span>';
+    return tappable ? '<button class="bar" onclick="openBucket(\'' + b.id + '\'' + (mk ? ',\'' + mk + '\'' : '') + ')" aria-label="' + esc(b.label) + ', ' + inr(spend[b.id] || 0) + '">' + inner + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'
+      : '<div class="bar static">' + inner + '</div>';
+  }).join('');
+}
+function total(spend) { return S.buckets.reduce(function (a, b) { return a + (spend[b.id] || 0); }, 0); }
+function health() { return Math.max(0, 100 - 5 * S.pending.length); }
+
+/* ---------- screens ---------- */
+function go(s) { screen = s; if (s === 'setup') openSetup(); closeSheet(); render(); window.scrollTo(0, 0); }
+function render() {
+  ['install', 'setup', 'tree', 'sort', 'past', 'month', 'bucket', 'buckets'].forEach(function (n) { $('s-' + n).classList.toggle('on', n === screen); });
+  paintStrip();
+  if (!S) return;
+  if (screen === 'tree') renderTree();
+  if (screen === 'sort') renderSort();
+  if (screen === 'past') renderPast();
+  if (screen === 'bucket') renderBucket();
+  if (screen === 'buckets') renderBuckets();
+}
+function renderTree() {
+  var n = S.pending.length;
+  $('t-eyebrow').textContent = S.today + ' \u00B7 ' + S.streak + (S.streak === 1 ? ' NIGHT' : ' NIGHTS');
+  $('t-title').textContent = S.monthName + ' tree';
+  var grown = Math.max(24, Math.round(LV.length * S.dayOfMonth / S.daysInMonth));
+  $('t-tree').innerHTML = leavesHTML(S.spend, grown, (100 - health()) / 100);
+  $('t-health').textContent = health() + '%';
+  $('t-tonight').textContent = n ? n + ' to sort' : 'All sorted';
+  $('t-msofar').textContent = S.monthName.toUpperCase() + ' SO FAR';
+  $('t-total').textContent = inr(total(S.spend));
+  $('t-bars').innerHTML = barsHTML(S.spend, true);
+  $('t-start').disabled = !n;
+  $('t-start').textContent = n ? 'Start tonight\u2019s sort' : 'Nothing to sort';
+}
+function renderSort() {
+  var n = S.pending.length, done = sortedTonight.length, tot = n + done;
+  $('s-count').textContent = n ? (done + 1) + ' OF ' + tot : 'DONE';
+  $('s-segs').innerHTML = sortedTonight.map(function (c) { return '<div style="background:' + (BY[c] ? BY[c].color : '#5B5346') + '"></div>'; }).join('') + new Array(n + 1).join('<div></div>');
+  $('s-card').style.display = n ? 'flex' : 'none';
+  $('s-done').style.display = n ? 'none' : 'flex';
+  $('s-donetext').textContent = outbox.length ? 'Your tree has its colour back. ' + (connected ? 'Saving to your sheet\u2026' : 'These sorts are safe on this phone and will save when you have a connection.') : 'Your tree has its colour back. Streak: ' + S.streak + (S.streak === 1 ? ' night.' : ' nights.');
+  if (n) {
+    var t = S.pending[0];
+    shownId = t.id;
+    $('c-meta').textContent = t.when;
+    $('c-amt').textContent = inr(t.amount);
+    $('c-who').textContent = t.merchant;
+    $('c-src').textContent = t.source;
+  }
+  $('s-hint').textContent = toast || 'Drag the card onto a bucket, or tap one.';
+  $('s-undo').style.visibility = lastSort ? 'visible' : 'hidden';
+  var sig = S.buckets.map(function (b) { return b.id + b.label + b.color + b.icon; }).join('|');
+  if (sig !== gridSig) {
+    gridSig = sig;
+    var B = S.buckets, cnt = B.length, h = cnt <= 4 ? 124 : cnt <= 6 ? 96 : 80;
+    $('sort-grid').innerHTML = B.map(function (b, i) {
+      var wide = cnt % 2 === 1 && i === cnt - 1;
+      return '<button class="bucket' + (wide ? ' wide' : '') + '" data-bucket="' + b.id + '" style="height:' + (wide ? Math.min(h, 84) : h) + 'px;background:' + b.color + ';color:' + ink(b.color) + '" onclick="tapSort(\'' + b.id + '\')">' + icon(b.icon, cnt > 6 ? 24 : 28) + '<span>' + esc(b.label) + '</span></button>';
+    }).join('');
+  }
+}
+function renderPast() {
+  $('p-backlabel').textContent = S.monthName;
+  if (!S.past.length) { $('p-grid').innerHTML = '<div class="empty" style="grid-column:span 2">Your first past tree appears when ' + esc(S.monthName) + ' ends.</div>'; return; }
+  $('p-grid').innerHTML = S.past.map(function (m, i) {
+    var top = topBucket(m.spend);
+    return '<button class="mcard" onclick="openMonth(' + i + ')"><div class="mthumb" aria-hidden="true"><div class="tree">' + leavesHTML(m.spend, LV.length, Math.max(0, (m.days - m.nights) / m.days)) + '</div></div>' +
+      '<div style="font-size:17px;font-weight:800;margin-top:4px">' + esc(m.short) + '</div>' +
+      '<div class="row" style="font-size:12px;font-weight:600;color:var(--sub)"><span>' + inr(total(m.spend)) + '</span><span>' + esc(top ? top.label : '') + '</span></div></button>';
+  }).join('');
+}
+function topBucket(spend) { return S.buckets.slice().sort(function (a, b) { return (spend[b.id] || 0) - (spend[a.id] || 0); })[0]; }
+function openMonth(i) {
+  monthIdx = i;
+  var m = S.past[i], top = topBucket(m.spend);
+  loadMonthTx(m.key);
+  $('m-title').textContent = m.short + ' tree';
+  $('m-nights').textContent = m.nights + ' OF ' + m.days + ' NIGHTS';
+  $('m-tree').innerHTML = leavesHTML(m.spend, LV.length, Math.max(0, (m.days - m.nights) / m.days));
+  $('m-total').textContent = inr(total(m.spend));
+  $('m-top').textContent = top ? top.label : '';
+  $('m-bars').innerHTML = barsHTML(m.spend, true, m.key);
+  go('month');
+}
+function loadMonthTx(mk) {
+  return call('getMonthTx', mk).then(function (list) {
+    MONTH_TX[mk] = list; store.set('months', MONTH_TX); delete monthFailed[mk];
+  }).catch(function (e) { if (!MONTH_TX[mk]) monthFailed[mk] = true; if (e.code === 'error') showErr(e); })
+    .then(function () { if (screen === 'bucket' && openMonthKey === mk) renderBucket(); });
+}
+var monthFailed = {};
+
+/* ---------- one bucket: donut of vendors and the payments ---------- */
+function openBucket(id, mk) { openBucketId = id; openMonthKey = mk || null; go('bucket'); }
+function monthList() { return openMonthKey ? MONTH_TX[openMonthKey] : S.monthTx; }
+function bucketTx() { return (monthList() || []).filter(function (t) { return t.cat === openBucketId; }); }
+function bucketBack() { if (openMonthKey) { var i = S.past.map(function (m) { return m.key; }).indexOf(openMonthKey); if (i >= 0) { openMonth(i); return; } } go('tree'); }
+function afterChange(st) { keep(st); MONTH_TX = {}; store.set('months', MONTH_TX); if (openMonthKey) loadMonthTx(openMonthKey).then(render); else render(); }
+function renderBucket() {
+  var b = BY[openBucketId];
+  if (!b) { go('tree'); return; }
+  var past = openMonthKey ? S.past.filter(function (m) { return m.key === openMonthKey; })[0] : null;
+  $('b-back').textContent = past ? past.short : 'Tree';
+  $('b-month').textContent = (past ? past.name : S.monthName).toUpperCase();
+  if (openMonthKey && !MONTH_TX[openMonthKey]) {
+    $('b-chip').style.background = b.color; $('b-chip').innerHTML = icon(b.icon, 22); $('b-chip').style.color = ink(b.color);
+    $('b-title').textContent = b.label; $('b-total').textContent = ''; $('b-count').textContent = '';
+    $('b-pie').innerHTML = '<div class="empty" style="margin-top:0">' + (monthFailed[openMonthKey] ? 'These payments need a connection the first time you open them.' : 'Loading\u2026') + '</div>'; $('b-listhead').style.display = 'none'; $('b-list').innerHTML = ''; return;
+  }
+  var txs = bucketTx(), sum = txs.reduce(function (a, t) { return a + t.amount; }, 0);
+  $('b-chip').style.background = b.color; $('b-chip').style.color = ink(b.color); $('b-chip').innerHTML = icon(b.icon, 22);
+  $('b-title').textContent = b.label;
+  $('b-total').textContent = inr(sum);
+  $('b-count').textContent = txs.length + (txs.length === 1 ? ' PAYMENT' : ' PAYMENTS');
+  if (!txs.length) {
+    $('b-pie').innerHTML = '<div class="empty" style="margin-top:0">Nothing in ' + esc(b.label) + (past ? ' in ' + esc(past.short) + '.' : ' yet this month.') + '</div>';
+    $('b-listhead').style.display = 'none'; $('b-list').innerHTML = ''; return;
+  }
+  $('b-listhead').style.display = '';
+  // group by vendor name, so renamed vendors merge
+  var by = {};
+  txs.forEach(function (t) { by[t.name] = (by[t.name] || 0) + t.amount; });
+  var groups = Object.keys(by).map(function (n) { return { name: n, amt: by[n] }; }).sort(function (a, c) { return c.amt - a.amt; });
+  var slices = groups.slice(0, 5);
+  if (groups.length > 5) slices.push({ name: 'Others (' + (groups.length - 5) + ')', amt: groups.slice(5).reduce(function (a, g) { return a + g.amt; }, 0), other: true });
+  var shades = [0, 0.3, 0.5, 0.65, 0.78];
+  slices.forEach(function (s, i) { s.color = s.other ? '#CFC6B4' : mix(b.color, shades[i]); });
+  $('b-pie').innerHTML = donut(slices, sum) + '<div class="legend">' + slices.map(function (s) {
+    return '<div class="lg"><i style="background:' + s.color + '"></i><span class="n">' + esc(s.name) + '</span><span class="p">' + Math.round(s.amt / sum * 100) + '%</span></div>';
+  }).join('') + '</div>';
+  $('b-list').innerHTML = txs.map(function (t) {
+    return '<button class="tx" onclick="txSheet(\'' + t.id + '\')"><div style="min-width:0"><div class="n">' + esc(t.name) + '</div><div class="d">' + esc(t.when) + '</div></div><div class="a">' + inr(t.amount) + '</div></button>';
+  }).join('');
+}
+function donut(slices, sum) {
+  var R = 60, r = 34, cx = 70, cy = 70, a = -Math.PI / 2, paths = '';
+  if (slices.length === 1) {
+    paths = '<circle cx="70" cy="70" r="' + (R + r) / 2 + '" fill="none" stroke="' + slices[0].color + '" stroke-width="' + (R - r) + '"/><circle cx="70" cy="70" r="' + R + '" fill="none" stroke="#1B1B1B" stroke-width="2"/><circle cx="70" cy="70" r="' + r + '" fill="none" stroke="#1B1B1B" stroke-width="2"/>';
+  } else slices.forEach(function (s) {
+    var sweep = s.amt / sum * Math.PI * 2, b = a + sweep, big = sweep > Math.PI ? 1 : 0;
+    var p = function (rad, ang) { return (cx + rad * Math.cos(ang)).toFixed(2) + ' ' + (cy + rad * Math.sin(ang)).toFixed(2); };
+    paths += '<path d="M' + p(R, a) + ' A' + R + ' ' + R + ' 0 ' + big + ' 1 ' + p(R, b) + ' L' + p(r, b) + ' A' + r + ' ' + r + ' 0 ' + big + ' 0 ' + p(r, a) + ' Z" fill="' + s.color + '" stroke="#1B1B1B" stroke-width="2" stroke-linejoin="round"/>';
+    a = b;
+  });
+  return '<svg width="140" height="140" viewBox="-2 -2 148 148" role="img" aria-label="Spending by vendor" style="flex-shrink:0;filter:drop-shadow(3px 3px 0 rgba(27,27,27,.2))">' + paths + '</svg>';
+}
+
+/* ---------- sheets ---------- */
+function openSheet(html) { $('sheet').innerHTML = html; $('sheet').classList.add('on'); $('scrim').classList.add('on'); $('sheet').scrollTop = 0; }
+function closeSheet() { $('sheet').classList.remove('on'); $('scrim').classList.remove('on'); }
+function sheetHead(title, sub) { return '<div class="row" style="align-items:flex-start;gap:10px"><div style="min-width:0"><h3>' + esc(title) + '</h3>' + (sub ? '<div style="font-size:14px;color:var(--sub);margin-top:4px">' + esc(sub) + '</div>' : '') + '</div><button class="back" onclick="closeSheet()" aria-label="Close" style="padding:0">' + '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'; }
+function txById(id) { return (monthList() || []).filter(function (t) { return t.id === id; })[0]; }
+
+function txSheet(id) {
+  var t = txById(id); if (!t) return;
+  openSheet(sheetHead(t.name, inr(t.amount) + ' \u00B7 ' + t.when) +
+    '<button class="opt" onclick="moveSheet(\'' + id + '\')">' + icon('bag', 20) + 'Move to another bucket</button>' +
+    '<button class="opt" onclick="renameSheet(\'' + id + '\')">' + PENCIL + 'Rename vendor</button>');
+}
+function moveSheet(id) {
+  var t = txById(id); if (!t) return;
+  openSheet(sheetHead('Move to\u2026', t.name + ' \u00B7 ' + inr(t.amount)) + '<div class="bchips">' + S.buckets.filter(function (b) { return b.id !== t.cat; }).map(function (b) {
+    return '<button class="bchip" style="background:' + b.color + ';color:' + ink(b.color) + '" onclick="moveAsk(\'' + id + '\',\'' + b.id + '\')">' + icon(b.icon, 20) + esc(b.label) + '</button>';
+  }).join('') + '</div>');
+}
+function moveAsk(id, cat) {
+  var t = txById(id), b = BY[cat];
+  openSheet(sheetHead('Move to ' + b.label, '') +
+    '<button class="opt" onclick="doMove(\'' + id + '\',\'' + cat + '\',false)">Just this payment</button>' +
+    '<button class="opt" onclick="doMove(\'' + id + '\',\'' + cat + '\',true)">All ' + esc(t.name) + ' payments, now and in future</button>');
+}
+function doMove(id, cat, all) {
+  closeSheet();
+  change('moveTx', id, cat, all).then(afterChange).catch(showErr);
+}
+function renameSheet(id) {
+  var t = txById(id); if (!t) return;
+  openSheet(sheetHead('Rename vendor', 'The bank calls it ' + t.orig) +
+    '<input class="field" id="rn" maxlength="40" value="' + esc(t.name) + '" autocomplete="off">' +
+    '<div style="font-size:13px;color:var(--sub);margin-top:8px;line-height:1.4">Every payment from this vendor will use this name, including future ones. Give two vendors the same name to group them together.</div>' +
+    '<button class="big" style="margin-top:16px" onclick="doRename(\'' + id + '\')">Save name</button>' +
+    (t.renamed ? '<button class="opt" onclick="doRename(\'' + id + '\',true)">Go back to \u201C' + esc(t.orig) + '\u201D</button>' : ''));
+  setTimeout(function () { var f = $('rn'); if (f) { f.focus(); f.select(); } }, 50);
+}
+function doRename(id, reset) {
+  var t = txById(id), name = reset ? '' : ($('rn').value || '').trim();
+  if (!reset && !name) { showErr('Type a name first.'); return; }
+  closeSheet();
+  change('renameVendor', t.key, name).then(afterChange).catch(showErr);
+}
+
+/* ---------- edit buckets ---------- */
+function renderBuckets() {
+  $('e-count').textContent = S.buckets.length + ' OF ' + S.maxBuckets;
+  $('e-list').innerHTML = S.buckets.map(function (b) {
+    return '<button class="brow" onclick="editBucket(\'' + b.id + '\')"><span class="chip" style="width:44px;height:44px;background:' + b.color + ';color:' + ink(b.color) + '">' + icon(b.icon, 22) + '</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(b.label) + '</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
+  }).join('');
+  var full = S.buckets.length >= S.maxBuckets;
+  $('e-add').disabled = full;
+  $('e-add').textContent = full ? 'You have the most buckets (' + S.maxBuckets + ')' : 'Add a bucket';
+}
+var draft = null;
+function editBucket(id) {
+  var b = id ? BY[id] : null;
+  var used = S.buckets.filter(function (x) { return x.id !== id; }).map(function (x) { return x.color.toUpperCase(); });
+  var free = PALETTE.filter(function (c) { return used.indexOf(c.toUpperCase()) < 0; });
+  draft = b ? { id: b.id, label: b.label, color: b.color, icon: b.icon } : { id: null, label: '', color: free[0] || PALETTE[0], icon: 'star' };
+  drawEditor(used);
+}
+function drawEditor(used) {
+  var d = draft, isNew = !d.id;
+  openSheet(sheetHead(isNew ? 'New bucket' : 'Edit bucket', '') +
+    '<div style="display:flex;justify-content:center;margin-top:14px"><div class="bucket" id="ed-prev" style="width:150px;height:96px;cursor:default;background:' + d.color + ';color:' + ink(d.color) + '">' + icon(d.icon, 26) + '<span id="ed-prevname">' + esc(d.label || 'Name') + '</span></div></div>' +
+    '<div class="lbl">NAME</div><input class="field" id="ed-name" maxlength="20" placeholder="e.g. Gym" value="' + esc(d.label) + '" oninput="draft.label=this.value;$(\'ed-prevname\').textContent=this.value||\'Name\'" autocomplete="off">' +
+    '<div class="lbl">COLOUR</div><div class="swatches">' + PALETTE.map(function (c) {
+      var taken = used.indexOf(c.toUpperCase()) >= 0, sel = c.toUpperCase() === String(d.color).toUpperCase();
+      return '<button class="sw' + (sel ? ' sel' : '') + '" style="background:' + c + '" ' + (taken ? 'disabled aria-label="Colour in use"' : 'aria-label="Colour"') + ' onclick="draft.color=\'' + c + '\';drawEditor(' + esc(JSON.stringify(used)) + ')"></button>';
+    }).join('') + '</div>' +
+    '<div class="lbl">ICON</div><div class="icons">' + Object.keys(ICONS).map(function (n) {
+      return '<button class="ic' + (n === d.icon ? ' sel' : '') + '" aria-label="' + n + '" onclick="draft.icon=\'' + n + '\';drawEditor(' + esc(JSON.stringify(used)) + ')">' + icon(n, 22) + '</button>';
+    }).join('') + '</div>' +
+    '<button class="big" style="margin-top:20px" onclick="saveDraft()">' + (isNew ? 'Add bucket' : 'Save') + '</button>' +
+    (!isNew && S.buckets.length > 1 ? '<button class="opt danger" onclick="deleteAsk(\'' + d.id + '\')">Delete this bucket</button>' : ''));
+}
+function saveDraft() {
+  draft.label = ($('ed-name').value || '').trim();
+  if (!draft.label) { showErr('Give the bucket a name.'); return; }
+  var d = draft; closeSheet();
+  change('saveBucket', d).then(function (st) { keep(st); render(); }).catch(showErr);
+}
+function deleteAsk(id) {
+  var b = BY[id];
+  openSheet(sheetHead('Delete ' + b.label + '?', 'Its payments from every month, and the vendors it has learned, will move to the bucket you pick.') +
+    '<div class="bchips">' + S.buckets.filter(function (x) { return x.id !== id; }).map(function (x) {
+      return '<button class="bchip" style="background:' + x.color + ';color:' + ink(x.color) + '" onclick="doDelete(\'' + id + '\',\'' + x.id + '\')">' + icon(x.icon, 20) + 'Move to ' + esc(x.label) + '</button>';
+    }).join('') + '</div><button class="opt" onclick="editBucket(\'' + id + '\')">Keep ' + esc(b.label) + '</button>');
+}
+function doDelete(id, moveTo) {
+  closeSheet();
+  change('deleteBucket', id, moveTo).then(function (st) { keep(st); render(); }).catch(showErr);
+}
+
+/* ---------- sorting ---------- */
+var shownId = null;
+function monthOf(ts) { return new Date(ts + 330 * 60000).toISOString().slice(0, 7); } // in India time
+/** Shows a sort on the tree straight away. Payments the sheet has already filed are skipped, so nothing counts twice. */
+function lay(o) {
+  var mine = {}, thisMonth = monthOf(Date.now());
+  o.txs.forEach(function (t) { mine[t.id] = true; });
+  S.pending = S.pending.filter(function (p) {
+    if (!mine[p.id]) return true;
+    if (monthOf(p.ts) === thisMonth) S.spend[o.cat] = (S.spend[o.cat] || 0) + p.amount;
+    return false;
+  });
+}
+function applyOutbox() { outbox.forEach(lay); }
+/** Files the top card, and any others waiting from the same vendor, just as the sheet will. */
+function fileLocally(cat) {
+  // File the card that is on screen, even if a refresh has just changed the order of the pile.
+  var t = S.pending.filter(function (p) { return p.id === shownId; })[0];
+  if (!t) return; // it was sorted somewhere else in the meantime
+  var same = S.pending.filter(function (p) { return p.key === t.key; });
+  var o = { id: t.id, cat: cat, who: t.merchant + ', ' + inr(t.amount), tried: false, txs: same.map(function (p) { return { id: p.id }; }) };
+  lay(o);
+  outbox.push(o);
+  if (!store.set('outbox', outbox)) showErr('This phone is not letting the app keep a copy. Stay on this screen until your sorts are saved.');
+  same.forEach(function () { sortedTonight.push(cat); });
+  lastSort = o;
+  toast = same.length > 1 ? 'Learned. Also sorted ' + (same.length - 1) + ' more from ' + t.merchant + '.'
+    : 'Learned. ' + t.merchant + ' goes to ' + BY[cat].label + ' from now on.';
+}
+/** Sends every unsaved sort in one go. They stay on the phone until the sheet says it has them. */
+var flushing = null;
+function flush() {
+  if (flushing) return flushing;
+  if (!outbox.length || badKey) return Promise.resolve();
+  // With no signal at all, do not even try. That way a sort can still be undone on the phone alone.
+  if (DEMO ? demoOffline : !navigator.onLine) { online(false); return Promise.resolve(); }
+  var batch = outbox.slice(), again = false;
+  batch.forEach(function (o) { o.tried = true; });
+  store.set('outbox', outbox);
+  writes++;
+  flushing = call('sortMany', batch.map(function (o) { return { id: o.id, cat: o.cat }; })).then(function (res) {
+    writes++;
+    outbox = outbox.filter(function (o) { return batch.indexOf(o) < 0; });
+    store.set('outbox', outbox);
+    var no = res.results.filter(function (r) { return !r.ok; }).map(function (r) {
+      return { who: batch.filter(function (o) { return o.id === r.id; })[0].who, error: r.error };
+    });
+    if (no.length) refused = (refused || []).concat(no);
+    keep(res.state);
+    again = outbox.length > 0;
+    if (!drag) render();
+  }).catch(function (e) {
+    // The sheet was reached but could not save, for example because it was busy. Keep the sorts and try again later.
+    if (e.code === 'error') online(false);
+  }).then(function () { flushing = null; paintStrip(); if (again) return flush(); });
+  return flushing;
+}
+function tapSort(cat) { if (!S.pending.length || drag) return; fileLocally(cat); renderSort(); flush(); }
+function undo() {
+  if (!lastSort) return;
+  if (flushing) { $('s-hint').textContent = 'One sec, still saving that one.'; setTimeout(undo, 400); return; }
+  var o = lastSort, waiting = outbox.indexOf(o) >= 0;
+  var back = function () { lastSort = null; sortedTonight = []; toast = 'Undone.'; };
+  var drop = function () { outbox = outbox.filter(function (x) { return x !== o; }); store.set('outbox', outbox); };
+  if (waiting && !o.tried) { drop(); back(); setState(LAST.state); render(); return; }
+  // The sheet may have this sort already, even if its reply never arrived, so the sheet has to undo it.
+  writes++;
+  call('undoSort', o.id).then(function (st) { writes++; drop(); back(); keep(st); render(); })
+    .catch(function (e) { showErr(e.code === 'offline' ? 'No connection, so that could not be undone yet.' : e); });
+}
+
+/* ---------- drag and snap ---------- */
+var drag = null, snap = null, rects = [], unsnapAt = 0;
+var card = $('s-card');
+function setCard(transform, transition, opacity) {
+  card.style.transition = RM ? 'none' : transition;
+  card.style.transform = transform;
+  if (opacity !== undefined) card.style.opacity = opacity;
+}
+function findSnap(x, y) {
+  var cur = snap ? snap.id : null, best = null, bd = 1e9;
+  rects.forEach(function (r) {
+    var pad = r.id === cur ? 40 : 10;
+    if (x > r.l - pad && x < r.r + pad && y > r.t - pad && y < r.b + pad) {
+      var d = Math.hypot(x - r.cx, y - r.cy) - (r.id === cur ? 30 : 0);
+      if (d < bd) { bd = d; best = r; }
+    }
+  });
+  return best;
+}
+function paintSnap() {
+  document.querySelectorAll('.bucket[data-bucket]').forEach(function (el) {
+    var on = snap && el.dataset.bucket === snap.id;
+    el.classList.toggle('on', !!on);
+    el.classList.toggle('dim', !!snap && !on);
+  });
+  card.style.boxShadow = '5px 5px 0 ' + (snap && BY[snap.id] ? BY[snap.id].color : '#E8A317');
+  $('s-hint').textContent = snap ? 'Let go to file in ' + BY[snap.id].label : (drag ? 'Bring it close to a bucket' : (toast || 'Drag the card onto a bucket, or tap one.'));
+  $('s-hint').style.color = drag ? '#1B1B1B' : '';
+  $('s-ghost').style.opacity = drag ? .35 : 0;
+}
+card.addEventListener('pointerdown', function (e) {
+  if (!S || !S.pending.length || drag) return;
+  var r = card.getBoundingClientRect();
+  rects = Array.prototype.map.call(document.querySelectorAll('.bucket[data-bucket]'), function (b) {
+    var q = b.getBoundingClientRect(); return { id: b.dataset.bucket, l: q.left, t: q.top, r: q.right, b: q.bottom, cx: q.left + q.width / 2, cy: q.top + q.height / 2 };
+  });
+  drag = { x: e.clientX, y: e.clientY, hx: r.left + r.width / 2, hy: r.top + r.height / 2 };
+  snap = null;
+  try { card.setPointerCapture(e.pointerId); } catch (x) {}
+  card.style.cursor = 'grabbing';
+  paintSnap();
+});
+card.addEventListener('pointermove', function (e) {
+  if (!drag || drag.dropping) return;
+  var s = findSnap(e.clientX, e.clientY);
+  if ((s && s.id) !== (snap && snap.id)) { if (snap && !s) unsnapAt = Date.now(); snap = s; paintSnap(); if (navigator.vibrate && s) navigator.vibrate(8); }
+  if (snap) {
+    setCard('translate(' + (snap.cx - drag.hx) + 'px,' + (snap.cy - drag.hy) + 'px) scale(.72) rotate(-4deg)', 'transform .16s cubic-bezier(.25,.8,.35,1)');
+  } else {
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    setCard('translate(' + dx + 'px,' + dy + 'px) rotate(' + (dx / 24) + 'deg)', Date.now() - unsnapAt < 160 ? 'transform .12s ease-out' : 'none');
+  }
+});
+function endDrag() {
+  if (!drag || drag.dropping) return;
+  card.style.cursor = '';
+  if (snap) {
+    var target = snap;
+    drag.dropping = true;
+    setCard('translate(' + (target.cx - drag.hx) + 'px,' + (target.cy - drag.hy) + 'px) scale(.3)', 'transform .19s ease-in, opacity .19s ease-in', 0);
+    setTimeout(function () {
+      fileLocally(target.id);
+      drag = null; snap = null; paintSnap();
+      setCard('none', 'none', 0);
+      renderSort();
+      requestAnimationFrame(function () { requestAnimationFrame(function () { setCard('none', 'opacity .2s', 1); }); });
+      flush();
+    }, RM ? 0 : 190);
+  } else {
+    drag = null; snap = null; renderSort(); paintSnap();
+    setCard('none', 'transform .24s cubic-bezier(.25,.8,.35,1)');
+  }
+}
+card.addEventListener('pointerup', endDrag);
+card.addEventListener('pointercancel', function () { if (drag && !drag.dropping) { snap = null; endDrag(); } });
+
+/* ---------- start ---------- */
+var PENCIL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>';
+function reload() {
+  var before = writes;
+  return call('getState').then(function (st) {
+    if (writes !== before) return; // something was saved meanwhile, and that answer is newer than this one
+    keep(st); if (!drag) render();
+  }).catch(function (e) { if (e.code === 'error') showErr(e); });
+}
+/** Sends anything unsaved, then gets the latest tree. A successful send already brings the latest tree back. */
+function sync() { if (!LINK && !DEMO) return; if (outbox.length) flush(); else reload(); }
+
+/* ---------- first run and settings ---------- */
+function parseLink(text) {
+  try {
+    var u = new URL(String(text).trim()), k = u.searchParams.get('k');
+    if (u.origin === 'https://script.google.com' && /\/exec$/.test(u.pathname) && k) return { url: u.origin + u.pathname, k: k };
+  } catch (e) {}
+  return null;
+}
+function openSetup() { $('su-link').value = ''; $('su-err').textContent = ''; $('su-alt').textContent = LINK ? 'Back to my tree' : 'Try it with made-up payments'; }
+function setupAlt() { if (LINK) go('tree'); else startDemo(); }
+function connect() {
+  var link = parseLink($('su-link').value), btn = $('su-go');
+  var say = function (m) { $('su-err').textContent = m; };
+  if (btn.disabled) return;
+  if (!link) { say('That is not the full link. It starts with https://script.google.com and has a long key at the end.'); return; }
+  say(''); btn.disabled = true; btn.textContent = 'Connecting\u2026';
+  send(link, 'getState', []).then(function (st) {
+    if (LINK && LINK.url !== link.url && LINK.k !== link.k) { store.wipe(); outbox = []; MONTH_TX = {}; } // a different sheet, so nothing here belongs to it
+    LINK = link; badKey = false; connected = true;
+    if (!store.set('link', LINK)) showErr('This phone is not letting the app keep your link, so you will need to paste it each time.');
+    keep(st); go('tree'); flush();
+  }).catch(function (e) {
+    if (e.code === 'key') { say('That key does not match your sheet. Copy the App link from the Links tab again.'); return; }
+    if (e.code === 'error') { say(e.message); return; }
+    if (!navigator.onLine) { say('You are offline. Connect to the internet and try again.'); return; }
+    // The reminder link has always worked, so if it answers, the sheet is fine but its code is the old one.
+    return fetch(link.url + '?action=pending&k=' + encodeURIComponent(link.k), { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function () {
+      say('Your link works, but the sheet still runs the old code. Paste in the new Code.gs, then deploy a New version.');
+    }, function () { say('Could not reach your sheet. Check the link and your connection, then try again.'); });
+  }).then(function () { btn.disabled = false; btn.textContent = 'Connect'; });
+}
+function settingsSheet() {
+  if (DEMO) {
+    openSheet(sheetHead('Test version', 'Every payment here is made up, and nothing is saved.') +
+      '<button class="opt" onclick="closeSheet();demoSignal()">' + (demoOffline ? 'Bring the signal back' : 'Pretend there is no signal') + '</button>' +
+      '<button class="opt" onclick="location.reload()">Leave the test version</button>');
+    return;
+  }
+  openSheet(sheetHead('Settings', LAST ? 'Last updated ' + ago(LAST.at) : '') +
+    '<button class="opt" onclick="go(\'setup\')">Paste a new link</button>' +
+    '<button class="opt danger" onclick="forgetAsk()">Remove my tree from this phone</button>');
+}
+function forgetAsk() {
+  openSheet(sheetHead('Remove from this phone?', 'Your payments stay in your sheet. You will need your link to connect again.' + (outbox.length ? ' ' + plural(outbox.length, 'unsaved sort') + ' will be lost.' : '')) +
+    '<button class="opt danger" onclick="store.wipe();location.reload()">Remove</button><button class="opt" onclick="closeSheet()">Keep it</button>');
+}
+function startDemo() {
+  var s = document.createElement('script');
+  s.src = 'demo.js';
+  s.onload = function () { DEMO = true; demoSend('getState', []).then(function (st) { keep(st); go('tree'); }); };
+  s.onerror = function () { showErr('Could not load the test version. Check your connection.'); };
+  document.body.appendChild(s);
+}
+
+/* ---------- start: the last tree straight from the phone, then the latest from the sheet ---------- */
+(function () {
+  LINK = store.get('link'); outbox = store.get('outbox') || []; MONTH_TX = store.get('months') || {};
+  LAST = store.get('state');
+  if (LINK && LAST) { try { setState(LAST.state); } catch (e) { S = null; } }
+  var installed = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (!LINK) go(installed ? 'setup' : 'install'); else { render(); sync(); }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+})();
+document.addEventListener('visibilitychange', function () { if (!document.hidden && !drag) { if (!outbox.length) sortedTonight = []; sync(); } });
+window.addEventListener('online', sync);
+setInterval(function () { if (!document.hidden && !connected && !drag) sync(); }, 20000);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>
