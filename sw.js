@@ -3,7 +3,7 @@
    the second time the app is opened after an update, and there is no version number to remember to change.
    Payments never pass through here: requests to the sheet go to another address and are left alone. */
 var CACHE = 'moneytree-files';
-var FILES = ['./', 'demo.js', 'manifest.webmanifest', 'fonts/bricolage-latin.woff2', 'fonts/bricolage-latin-ext.woff2', 'icons/icon-180.png', 'icons/icon-192.png'];
+var FILES = ['./', 'demo.js', 'manifest.webmanifest', 'fonts/anek-latin.woff2', 'fonts/anek-rupee.woff2', 'icons/icon-180.png', 'icons/icon-192.png'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();

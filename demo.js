@@ -18,7 +18,7 @@ var demoSend = (function () {
     ['QuickBasket', 'qcom', 140, 760, 6], ['Ten Minute Mart', 'qcom', 90, 420, 3],
     ['Paper Boat Books', 'misc', 250, 900, 2], ['Green Cross Pharmacy', 'misc', 80, 640, 2]
   ];
-  var credits = [], goals = {}, tx = [], names = {}, nights = {}, n = 0, seed = 7;
+  var credits = [], goals = {}, tx = [], names = {}, nights = {}, notes = {}, n = 0, seed = 7;
   function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
   function ist(ts) { return new Date(ts + IST); }
   function day(ts) { return ist(ts).toISOString().slice(0, 10); }
@@ -50,9 +50,9 @@ var demoSend = (function () {
     var d = ist(ts), h = d.getUTCHours();
     return d.getUTCDate() + ' ' + d.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }) + ', ' + (h % 12 || 12) + ':' + ('0' + d.getUTCMinutes()).slice(-2) + (h < 12 ? ' am' : ' pm');
   }
-  function view(t) { return { id: t.id, amount: t.amount, key: t.key, name: names[t.key] || t.orig, orig: t.orig, renamed: !!names[t.key], cat: t.cat, when: when(t.ts), ts: t.ts }; }
+  function view(t) { return { id: t.id, amount: t.amount, key: t.key, name: names[t.key] || t.orig, orig: t.orig, renamed: !!names[t.key], cat: t.cat, note: notes[t.id] || '', when: when(t.ts), ts: t.ts }; }
   function inMonth(mk) { return tx.filter(function (t) { return t.cat && day(t.ts).slice(0, 7) === mk; }).sort(function (a, b) { return b.ts - a.ts; }); }
-  function viewIn(c) { return { id: c.id, dir: 'in', amount: c.amount, key: c.key, name: names[c.key] || c.orig, orig: c.orig, source: c.source, kind: c.kind, cat: c.cat, forMonth: c.month, when: when(c.ts), ts: c.ts }; }
+  function viewIn(c) { return { id: c.id, dir: 'in', amount: c.amount, key: c.key, name: names[c.key] || c.orig, orig: c.orig, source: c.source, kind: c.kind, cat: c.cat, forMonth: c.month, note: notes[c.id] || '', when: when(c.ts), ts: c.ts }; }
   function backIn(mk) { return credits.filter(function (c) { return c.cat && day(c.ts).slice(0, 7) === mk; }); }
   function netSpend(mk) { var o = spend(inMonth(mk)); backIn(mk).forEach(function (c) { o[c.cat] -= c.amount; }); return o; }
   function monthList(mk) { return inMonth(mk).map(view).concat(backIn(mk).map(viewIn)).sort(function (a, b) { return b.ts - a.ts; }); }
@@ -75,7 +75,7 @@ var demoSend = (function () {
       daysInMonth: new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(),
       spend: netSpend(mk), buckets: buckets, monthTx: monthList(mk), maxBuckets: 8,
       pending: tx.filter(function (t) { return !t.cat; }).sort(function (a, b) { return a.ts - b.ts; }).map(function (t) {
-        return { id: t.id, key: t.key, amount: t.amount, merchant: names[t.key] || t.orig, source: t.source, when: when(t.ts), ts: t.ts };
+        return { id: t.id, key: t.key, amount: t.amount, merchant: names[t.key] || t.orig, source: t.source, note: notes[t.id] || '', when: when(t.ts), ts: t.ts };
       }),
       streak: streak, clearedToday: !!nights[day(now)],
       past: [1, 2, 3].map(function (b) {
@@ -91,7 +91,7 @@ var demoSend = (function () {
         var bought = tx.filter(function (t) { return t.key === c.key && t.cat; })[0];
         return Object.assign(viewIn(c), { suggest: bought ? bought.cat : '' });
       }),
-      goal: goalFor(mk), goalSet: goals[mk] !== undefined
+      goal: goalFor(mk), goalSet: goals[mk] !== undefined, notes: true
     };
   }
 
@@ -111,12 +111,19 @@ var demoSend = (function () {
         var t = find(s.id);
         if (!known(s.cat)) return { id: s.id, ok: false, error: 'That bucket no longer exists.' };
         if (!t) return { id: s.id, ok: false, error: 'That payment is no longer in the sheet.' };
-        if (!t.cat) tx.forEach(function (x) { if (x.key === t.key && !x.cat) { x.cat = s.cat; x.stamp = stamp; } });
+        if (!t.cat) tx.forEach(function (x) { if ((x === t || (!s.once && x.key === t.key)) && !x.cat) { x.cat = s.cat; x.stamp = stamp; } });
         return { id: s.id, ok: true };
       });
       keepNight();
       return { state: state(), results: results };
     },
+    sortOnce: function (id, cat) {
+      var t = find(id), stamp = t.stamp;
+      if (!t.cat) t.cat = cat;
+      else tx.forEach(function (x) { if (x !== t && x.key === t.key && x.stamp === stamp) { x.cat = ''; x.stamp = 0; delete nights[day(Date.now())]; } });
+      return state();
+    },
+    setNotes: function (list) { list.forEach(function (x) { notes[x.id] = x.note; }); return state(); },
     undoSort: function (id) {
       var c = credits.filter(function (x) { return x.id === id; })[0];
       if (c) { setIn(c, '', ''); delete nights[day(Date.now())]; return state(); }
