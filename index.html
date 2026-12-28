@@ -287,11 +287,16 @@
 <div class="app" id="app">
   <div class="strip" id="strip" role="status"><button id="strip-btn" onclick="stripTap()"></button></div>
 
-  <!-- FIRST RUN, IN SAFARI -->
+  <!-- FIRST RUN, IN THE BROWSER. The steps for the other kind of phone are removed at the start -->
   <section class="screen" id="s-install"><div class="page first">
     <h1>Money Tree</h1>
     <p class="lede">Put it on your Home Screen first. Then open it from there to connect your tree.</p>
-    <ol class="steps">
+    <ol class="steps" id="in-android">
+      <li><span>Tap the <b>three dots</b> beside the address bar.</span></li>
+      <li><span>Tap <b>Install and create shortcut</b>, then <b>Install</b>. On some phones it says <b>Add to Home screen</b>.</span></li>
+      <li><span>Open <b>Money Tree</b> from your Home Screen.</span></li>
+    </ol>
+    <ol class="steps" id="in-iphone">
       <li><span>Tap the <b>three dots</b> beside the address bar, then <b>Share</b>. On older iPhones, tap the Share button at the bottom.</span></li>
       <li><span>Scroll down and tap <b>Add to Home Screen</b>.</span></li>
       <li><span>Keep <b>Open as Web App</b> switched on and tap <b>Add</b>.</span></li>
@@ -693,7 +698,7 @@ function go(s) {
   if (s !== 'bucket') openMonthKey = null;
   screen = s; closeSheet(); picker(false);
   if (from !== 'tree' && s === 'tree') panel(cameFrom.up, true);
-  render();
+  render(); watchBack();
   if (s === 'plan') renderPlan();
   if (from === s) return;
   if (s === 'tree') $('details').scrollTop = cameFrom.up ? cameFrom.at : 0;
@@ -822,6 +827,7 @@ function picker(on) {
   }
   app.classList.toggle('picking', on); $('h-month').setAttribute('aria-expanded', on); $('h-menu').inert = !on; $('tray').inert = on;
   if (on) $('h-menu').querySelector('[aria-current]').focus({ preventScroll: true }); else if (screen === 'tree') $('h-month').focus({ preventScroll: true });
+  watchBack();
 }
 function showMonth(key) { viewKey = key; picker(false); if (key && !MONTH_TX[key]) loadMonthTx(key); render(); }
 
@@ -834,6 +840,7 @@ function panel(on, quiet) {
   if (on) { $('details').scrollTop = 0; app.classList.remove('hint'); if (S && !store.get('found')) store.set('found', true); }
   if (!quiet && screen === 'tree') (on ? $('grip') : $('tray').querySelector('.pull') || document.body).focus({ preventScroll: true });
   setTimeout(fade, 360);
+  watchBack();
 }
 /** The open panel is as tall as what is in it, so no row is sliced. If a small screen can't fit it, the last row fades. */
 function fit() {
@@ -1049,11 +1056,13 @@ function openSheet(html, same) {
   el.innerHTML = html + '<button class="x" onclick="closeSheet()" aria-label="Close">' + ui('x', 24) + '</button>';
   $('app').classList.add('asking'); el.scrollTop = same ? at : 0;
   if (!same) el.querySelector('.x').focus({ preventScroll: true });
+  watchBack();
 }
 function closeSheet() {
   if (!$('app').classList.contains('asking')) return;
   $('app').classList.remove('asking'); $('sheet').innerHTML = '';
   if (focusBack && focusBack.isConnected) focusBack.focus({ preventScroll: true });
+  watchBack();
 }
 function sheetHead(title, sub) { return '<h2>' + esc(title) + '</h2>' + (sub ? '<p>' + esc(sub) + '</p>' : ''); }
 /** The buckets as buttons. tap(bucket) gives what a tap runs. */
@@ -1487,11 +1496,27 @@ function startDemo() {
 
 
 /* ---------- typing and keys ---------- */
+/** What one step back does right now, or null on a screen with nothing behind it. */
+function backStep() {
+  var c = $('app').classList;
+  if (c.contains('asking')) return closeSheet;
+  if (c.contains('picking')) return function () { picker(false); };
+  if (['bucket', 'in', 'buckets', 'sort'].indexOf(screen) >= 0 || (screen === 'setup' && LINK)) return function () { go('tree'); };
+  if (screen === 'tree' && c.contains('up')) return function () { panel(false); };
+  return null;
+}
+/* Android's Back would close the app from any screen. A CloseWatcher asks the phone to hand the next Back to the app instead.
+   One is kept only while there is a step to go back, so Back on home still leaves the app. iPhones have no Back, so none is made there. */
+var ANDROID = /Android/i.test(navigator.userAgent), backWatch = null;
+function watchBack() {
+  if (!ANDROID || !window.CloseWatcher) return;
+  if (!backStep()) { if (backWatch) { backWatch.destroy(); backWatch = null; } return; }
+  if (backWatch) return;
+  backWatch = new CloseWatcher();
+  backWatch.onclose = function () { backWatch = null; var step = backStep(); if (step) step(); watchBack(); };
+}
 document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape') {
-    if ($('app').classList.contains('asking')) closeSheet(); else if ($('app').classList.contains('picking')) picker(false);
-    else if (screen === 'bucket' || screen === 'in' || screen === 'buckets' || screen === 'sort') go('tree'); else if ($('app').classList.contains('up')) panel(false);
-  }
+  if (e.key === 'Escape' && !backWatch) { var step = backStep(); if (step) step(); } // with a CloseWatcher, Escape arrives through it
   if (e.key === 'Enter' && !e.isComposing && e.target.closest('.sheet .field')) { e.preventDefault(); $('sheet').querySelector('.big').click(); }
 });
 if (window.visualViewport) (function () { // keeps a sheet above the phone's keyboard
@@ -1504,6 +1529,7 @@ if (window.visualViewport) (function () { // keeps a sheet above the phone's key
   LINK = store.get('link'); outbox = store.get('outbox') || []; MONTH_TX = store.get('months') || {}; NOTES = store.get('notes') || {};
   LAST = store.get('state');
   if (LINK && LAST) { try { setState(LAST.state); } catch (e) { S = null; } }
+  $(ANDROID ? 'in-iphone' : 'in-android').remove();
   var installed = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   if (!LINK) go(installed ? 'setup' : 'install'); else { render(); sync(); }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
