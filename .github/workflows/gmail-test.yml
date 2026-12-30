@@ -3,6 +3,9 @@ on:
   push:
     branches: [claude/project-thread-cassf8]
     paths: ['gmail-test/**', '.github/workflows/gmail-test.yml']
+concurrency:
+  group: gmail-test
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

@@ -69,6 +69,7 @@ struct Screen: View {
             }
             .navigationTitle("Gmail test")
         }
+        .task { await model.check() }
         .onChange(of: phase) { p in
             if p == .active { copied = false; Task { await model.check() } }
         }
