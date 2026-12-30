@@ -1,0 +1,37 @@
+name: Gmail test app
+on:
+  push:
+    branches: [claude/project-thread-cassf8]
+    paths: ['gmail-test/**', '.github/workflows/gmail-test.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test on a simulated iPhone
+        working-directory: gmail-test
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          ID=$(xcrun simctl list devices available | grep iPhone | head -1 | grep -oE '[0-9A-F-]{36}')
+          echo "SIM=$ID" >> "$GITHUB_ENV"
+          xcodebuild test -project GmailTest.xcodeproj -scheme GmailTest -destination "id=$ID" -derivedDataPath /tmp/dd 2>&1 | tee /tmp/log.txt | grep -E "error:|warning:|Test Case|TEST|Executed" 
+      - name: Build for a real iPhone, unsigned
+        working-directory: gmail-test
+        run: xcodebuild build -quiet -project GmailTest.xcodeproj -scheme GmailTest -destination 'generic/platform=iOS' -derivedDataPath /tmp/dd2 CODE_SIGNING_ALLOWED=NO
+      - name: Take pictures
+        run: |
+          xcrun simctl bootstatus "$SIM" -b
+          xcrun simctl install "$SIM" /tmp/dd/Build/Products/Debug-iphonesimulator/GmailTest.app
+          mkdir -p /tmp/shots
+          xcrun simctl launch "$SIM" com.moneytreeapp.gmailtest; sleep 8
+          xcrun simctl io "$SIM" screenshot /tmp/shots/first.png
+          xcrun simctl terminate "$SIM" com.moneytreeapp.gmailtest
+          xcrun simctl launch "$SIM" com.moneytreeapp.gmailtest -demo; sleep 5
+          xcrun simctl io "$SIM" screenshot /tmp/shots/running.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: /tmp/shots }
