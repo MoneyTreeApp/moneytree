@@ -20,6 +20,7 @@ final class FakeGoogle: URLProtocol {
             s.open(); var buf = [UInt8](repeating: 0, count: 4096)
             while case let n = s.read(&buf, maxLength: 4096), n > 0 { body.append(contentsOf: buf[0..<n]) }
         }
+        if body.isEmpty, let b = request.httpBody { body = b }
         guard let (code, text) = Self.answer(request, String(data: body, encoding: .utf8)!) else {
             client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet)); return
         }
