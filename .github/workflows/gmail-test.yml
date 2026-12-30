@@ -10,7 +10,11 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -37,4 +41,4 @@ jobs:
           xcrun simctl io "$SIM" screenshot /tmp/shots/running.png
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: shots, path: /tmp/shots }
+        with: { name: 'shots-${{ matrix.os }}', path: /tmp/shots }
