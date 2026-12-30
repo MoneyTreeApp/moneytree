@@ -33,7 +33,7 @@ var demoSend = (function () {
     vendors.forEach(function (v) {
       for (var i = 0; i < v[4]; i++) {
         var ts = from + rnd() * (monthStart(back - 1) - from);
-        if (ts < to) add(ts, v[0], Math.round(v[2] + rnd() * (v[3] - v[2])), v[1]);
+        if (ts < to) { add(ts, v[0], Math.round(v[2] + rnd() * (v[3] - v[2])), v[1]); if (i) Object.assign(tx[tx.length - 1], { self: true, at: ts }); }
       }
     });
     if (from + 2 * DAY < Date.now()) addIn(from + 2 * DAY, 'Kite & Co Salary', 40000, 'income');
@@ -110,7 +110,7 @@ var demoSend = (function () {
       daysInMonth: new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(),
       spend: netSpend(mk), buckets: buckets, monthTx: monthList(mk), maxBuckets: 8,
       friends: people(), bill: billView(),
-      auto: tx.filter(function (t) { return t.self && t.cat; }).map(function (t) { return Object.assign(view(t), { at: t.at }); }),
+      auto: tx.filter(function (t) { return t.self && t.cat; }).sort(function (a, b) { return b.ts - a.ts; }).slice(0, 20).map(function (t) { return Object.assign(view(t), { at: t.at }); }),
       pending: tx.filter(waits).sort(function (a, b) { return a.ts - b.ts; }).map(function (t) {
         return { id: t.id, key: t.key, amount: t.amount, merchant: names[t.key] || t.orig, source: t.source, note: notes[t.id] || '', when: when(t.ts), ts: t.ts };
       }),
